@@ -4,14 +4,15 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const icon = (n, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 const LINES = {
-  "acc-th":   { code: "AC", c: "var(--l1)", nm: "บัญชีบัณฑิต" },
-  "bba-th":   { code: "BA", c: "var(--l2)", nm: "บริหารธุรกิจบัณฑิต" },
-  "ibmp-acc": { code: "IA", c: "var(--l3)", nm: "ควบตรี-โท บัญชี (IBMP)" },
-  "ibmp-mgt": { code: "IM", c: "var(--l4)", nm: "ควบตรี-โท บริหาร (IBMP)" },
-  "bba-intl": { code: "BI", c: "var(--l5)", nm: "BBA International" },
-  "bbm-intl": { code: "BM", c: "var(--l6)", nm: "BBM International" }
+  "acc-th":   { code: "AC", c: "var(--l1)", nm: "บัญชีบัณฑิต", ic: "calc", fee: "ภาคไทย อัตรามหาวิทยาลัย" },
+  "bba-th":   { code: "BA", c: "var(--l2)", nm: "บริหารธุรกิจบัณฑิต", ic: "case", fee: "ภาคไทย อัตรามหาวิทยาลัย" },
+  "ibmp-acc": { code: "IA", c: "var(--l3)", nm: "ควบตรี-โท บัญชี (IBMP)", ic: "cap", fee: "ยังไม่ยืนยัน" },
+  "ibmp-mgt": { code: "IM", c: "var(--l4)", nm: "ควบตรี-โท บริหาร (IBMP)", ic: "target", fee: "ยังไม่ยืนยัน" },
+  "bba-intl": { code: "BI", c: "var(--l5)", nm: "BBA International", ic: "globe", fee: "ราว 120,000 บาท/เทอม" },
+  "bbm-intl": { code: "BM", c: "var(--l6)", nm: "BBM International", ic: "spark", fee: "ราว 137,500 บาท/เทอม" }
 };
 const SHORT = {
   "acc-th": "การบัญชี", "fin-th": "การเงิน", "mkt-th": "การตลาด", "mgt-th": "องค์การ ประกอบการ HR",
@@ -19,6 +20,7 @@ const SHORT = {
   "re-th": "อสังหาริมทรัพย์", "ibmp-acc": "บัญชีบูรณาการ", "ibmp-mgt": "บริหารบูรณาการ",
   "bba-acc": "Accounting", "bba-fin": "Finance", "bba-mkt": "Marketing", "bbm-intl": "BBM (ไม่มีเอก)"
 };
+const TKN = { "ops-th": "ปฏิบัติการ", "mis-th": "ระบบสารสนเทศ", "ib-th": "ธุรกิจระหว่างประเทศ", "mgt-th": "บริหารองค์การ & HR" };
 const CAMPUS = { rs: "รังสิต", tp: "ท่าพระจันทร์" };
 const LANG = { th: "ภาษาไทย", en: "ภาษาอังกฤษ" };
 const P = Object.fromEntries(D.programs.map(p => [p.id, p]));
@@ -133,17 +135,51 @@ function toast(msg) {
 }
 const resultReady = () => profile().n >= 10;
 const fitMap = () => resultReady() ? Object.fromEntries(scoreAll().list.map(x => [x.t.id, x.score])) : null;
+const sh = (kick, title, sub, extra = "") => `<div class="sh"><div><small>${kick}</small><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${extra}</div>`;
+
+function confetti() {
+  if (reduce) return;
+  const cv = document.createElement("canvas"); cv.className = "confetti"; document.body.appendChild(cv);
+  const ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+  const cols = ["#ff6b4a", "#ffd23f", "#6b95ff", "#ff85bb", "#41d98a", "#ab8dff", "#33d6c2", "#ffa24a"];
+  const ps = Array.from({ length: 140 }, (_, i) => ({
+    x: W / 2 + (Math.random() - .5) * 120, y: H * .32, vx: (Math.random() - .5) * 15, vy: -Math.random() * 15 - 5,
+    s: 7 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cols[i % cols.length], sh: i % 3
+  }));
+  let t0 = null;
+  const tick = ts => {
+    if (!t0) t0 = ts;
+    const el = ts - t0;
+    ctx.clearRect(0, 0, W, H);
+    ps.forEach(p => {
+      p.vy += .42; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.strokeStyle = "#2a1d16"; ctx.lineWidth = 1.5;
+      ctx.globalAlpha = Math.max(0, 1 - el / 2600);
+      ctx.beginPath();
+      if (p.sh === 0) ctx.rect(-p.s / 2, -p.s / 3, p.s, p.s / 1.5); else if (p.sh === 1) ctx.arc(0, 0, p.s / 2.4, 0, 7); else { ctx.moveTo(0, -p.s / 2); ctx.lineTo(p.s / 2, p.s / 2); ctx.lineTo(-p.s / 2, p.s / 2); ctx.closePath(); }
+      ctx.fill(); ctx.stroke(); ctx.restore();
+    });
+    if (el < 2600) requestAnimationFrame(tick); else cv.remove();
+  };
+  requestAnimationFrame(tick);
+}
 
 /* ---------- views ---------- */
+function ticket(x, sample) {
+  return `<div class="tk" style="--c:${line(x.t).c}"><div class="tk-stub">${line(x.t).code}</div>
+    <div class="tk-body"><small>${sample ? "ตัวอย่างปลายทาง" : "ปลายทางของคุณ"}</small><strong>${esc(TKN[x.t.id] || SHORT[x.t.id])}</strong><span>${esc(line(x.t).nm)} · ${CAMPUS[x.p.campus]}</span></div>
+    <div class="tk-fit">${x.score}%</div></div>`;
+}
 function metro(fit, top) {
-  return `<div class="metro">${D.programs.map(p => {
-    const L = LINES[p.id], ts = D.tracks.filter(t => t.prog === p.id);
+  return `<div class="paper mapc">${D.programs.map(p => {
+    const L = LINES[p.id], ts = D.tracks.filter(t => t.prog === p.id), solo = ts.length === 1;
     return `<div class="mrow" style="--c:${L.c}">
       <div class="mhead"><span class="badge">${L.code}</span><div>
         <div class="mname">${esc(L.nm)}${p.isNew ? '<span class="new">ใหม่</span>' : ""}</div>
         <div class="mmeta">${LANG[p.lang]} · ${CAMPUS[p.campus]} · ${yrs(p.years)}</div></div></div>
-      <div class="stops${ts.length === 1 ? " solo" : ""}" style="--n:${ts.length}">${ts.map(t => `<button type="button" class="stop${t.id === top ? " you" : ""}" data-open="${t.id}">
-        <span class="dot"></span><span class="lab">${words(SHORT[t.id])}${ts.length === 1 ? `<small>${esc(t.tag)}</small>` : ""}</span>
+      <div class="stops${solo ? " solo" : ""}" style="--n:${ts.length}">${ts.map(t => `<button type="button" class="stop${t.id === top ? " you" : ""}" data-open="${t.id}">
+        <span class="dot"></span><span class="lab">${words(SHORT[t.id])}${solo ? `<small>${esc(t.tag)}</small>` : ""}</span>
         ${fit ? `<span class="fit">${t.id === top ? '<b class="tagyou">คุณอยู่ที่นี่</b><br>' : ""}${fit[t.id]}%</span>` : ""}</button>`).join("")}</div>
     </div>`;
   }).join("")}</div>`;
@@ -151,45 +187,63 @@ function metro(fit, top) {
 
 function home() {
   const done = totalDone(), ready = resultReady();
-  const fit = fitMap(), top = ready ? scoreAll().list[0].t.id : null;
-  const cta = ready ? `<a class="btn pri" href="#result">ดูผลของฉัน</a><a class="btn" href="#quiz">แก้คำตอบ</a>`
-    : done ? `<a class="btn pri" href="#quiz">ทำต่อจากเดิม (${done}/${totalQ})</a><a class="btn" href="#explore">ดูทุกสาขาก่อน</a>`
-    : `<a class="btn pri" href="#quiz">เริ่มสำรวจตัวเอง</a><a class="btn" href="#explore">ดูทุกสาขาก่อน</a>`;
-  const mt = ready ? scoreAll().list[0] : { t: T["fin-th"], p: P["bba-th"], score: 84 };
-  const mini = `<figure class="mini-wrap"><div class="mini" style="--c:${line(mt.t).c}">
-      <div class="mstub">${line(mt.t).code}</div>
-      <div class="mbody"><small>${ready ? "ปลายทางของคุณ" : "ตัวอย่างผลลัพธ์"}</small><strong>${esc(SHORT[mt.t.id])}</strong><span>${esc(line(mt.t).nm)} · ${CAMPUS[mt.p.campus]} · ${yrs(mt.p.years)}</span></div>
-      <div class="mfit"><b>${mt.score}%</b><small>ความเข้ากัน</small></div></div>
-    <figcaption>${ready ? "ผลล่าสุดของคุณ แตะ “ดูผลของฉัน” เพื่อดูเหตุผลทั้งหมด" : "ตอนจบคุณจะได้ตั๋วแบบนี้ พร้อมเหตุผลและอันดับครบ 14 ทาง"}</figcaption></figure>`;
-  return `<section class="band hero"><div class="wrap">
-    <div class="hgrid"><div>
-    <h1>6 หลักสูตร 14 ทางเลือก ทางไหนคือของคุณ</h1>
-    <p class="lead">แบบสำรวจตัวเองสำหรับคนที่สนใจคณะพาณิชยศาสตร์และการบัญชี มหาวิทยาลัยธรรมศาสตร์ ระดับปริญญาตรีทั้งภาคไทยและอินเตอร์ ตอบ 5 ส่วน ใช้เวลาราว 8 นาที แล้วดูว่าคุณเข้ากับทางไหน เพราะอะไร และควรลองทำอะไรก่อนตัดสินใจจริง</p>
-    <div class="row">${cta}</div></div>${mini}</div>
-    <div class="mapcap"><h2 class="h3">แผนที่สาย TBS</h2>
-      <div class="legend"><span><i></i>สถานี = สาขาหรือเอก แตะเพื่อดูรายละเอียด</span>${ready ? '<span><i class="y"></i>สถานีที่เข้ากับคุณที่สุด</span>' : ""}</div></div>
-    ${metro(fit, top)}
+  const res = ready ? scoreAll().list : null;
+  const fit = res ? Object.fromEntries(res.map(x => [x.t.id, x.score])) : null;
+  const top = res ? res[0].t.id : null;
+  const fan = res ? res.slice(0, 3) : [
+    { t: T["bbm-intl"], p: P["bbm-intl"], score: 71 }, { t: T["mkt-th"], p: P["bba-th"], score: 78 }, { t: T["fin-th"], p: P["bba-th"], score: 86 }];
+  const fanOrder = res ? [fan[2], fan[1], fan[0]] : fan;
+  const cta = ready ? `<a class="btn on-c pri" href="#result">${icon("ticket")}ดูผลของฉัน</a><a class="btn on-c" href="#quiz">${icon("edit")}แก้คำตอบ</a>`
+    : done ? `<a class="btn on-c pri" href="#quiz">${icon("arrow")}ทำต่อ (${done}/${totalQ})</a><a class="btn on-c" href="#explore">ดูทุกสาขาก่อน</a>`
+    : `<a class="btn on-c pri" href="#quiz">${icon("arrow")}เริ่มสำรวจตัวเอง</a><a class="btn on-c" href="#explore">ดูทุกสาขาก่อน</a>`;
+  const tape = D.tracks.map(t => `<span>${esc(SHORT[t.id])}</span><i>✦</i>`).join("");
+  const stats = [
+    ["6", "หลักสูตรปริญญาตรี ภาคไทยและอินเตอร์", "case", "var(--blue)"],
+    ["14", "ทางเลือก ทั้งสาขาและเอกให้สำรวจ", "layers", "var(--pink)"],
+    [done ? `${done}/${totalQ}` : "8'", done ? "ข้อที่คุณตอบไปแล้ว" : "นาทีโดยประมาณ ตอบ 40 ข้อ", "clock", "var(--yel)"],
+    ["10", "มิติที่ใช้วัดว่าคุณเข้ากับสาขาไหน", "target", "var(--green)"]
+  ];
+  return `<section class="band" style="padding-bottom:0"><div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="stk cream">แบบสำรวจสาขา ป.ตรี · คณะพาณิชยศาสตร์และการบัญชี มธ.</span>
+        <h1>หาทางที่ใช่<br>ใน <span class="bagel">TBS</span></h1>
+        <p>6 หลักสูตร 14 ทางเลือก ตอบ 40 ข้อราว 8 นาที แล้วรู้เลยว่าทางไหนเข้ากับคุณ เพราะอะไร และควรลองทำอะไรก่อนเลือกจริง</p>
+        <div class="row">${cta}</div>
+      </div>
+      <figure class="hart" aria-hidden="true" style="margin:0">${fanOrder.map(x => ticket(x, !res)).join("")}
+        <figcaption>${res ? "3 อันดับแรกของคุณ" : "ตัวอย่างตั๋วที่คุณจะได้"}</figcaption></figure>
+    </div>
   </div></section>
-  <section class="band how"><div class="wrap">
-    <h2>ไม่ใช่ควิซทายนิสัย</h2>
-    <p class="lead">ผลลัพธ์มาจาก 4 ชั้นข้อมูล และบอกเหตุผลทุกข้อ ทั้งจุดที่เข้ากับคุณและจุดที่ไม่เข้า</p>
-    <ol class="route">
-      <li><b>ข้อจำกัดชีวิตจริง</b><span>ภาษา งบ ระยะเวลา และศูนย์ที่เรียน ปรับน้ำหนักแบบโปร่งใส</span></li>
-      <li><b>ความชอบและสถานการณ์</b><span>26 ข้อ วัด 10 มิติที่แต่ละสาขาต้องใช้จริง</span></li>
-      <li><b>ทักษะและคุณค่า</b><span>สิ่งที่ถนัดตอนนี้ และสิ่งที่อยากได้จากชีวิตการทำงาน</span></li>
-      <li><b>ตั๋วของคุณ</b><span>อันดับครบ 14 ทาง พร้อมภารกิจทดลอง 7 วันก่อนตัดสินใจ</span></li>
-    </ol>
+  <div class="tapebox" aria-hidden="true"><div class="tape"><div class="tape-in">${tape}${tape}</div></div></div>
+  <section class="band" style="padding-top:8px"><div class="wrap">
+    <div class="stats">${stats.map(([n, l, ic, c]) => `<div class="stat"><span class="tile" style="--c:${c}">${icon(ic)}</span><b>${n}</b><span class="sl">${l}</span></div>`).join("")}</div>
   </div></section>
   <section class="band"><div class="wrap">
-    <h2>6 หลักสูตรแบบเร็ว</h2>
-    <p class="muted" style="margin-top:6px">ข้อมูลอัปเดต ${esc(D.updated)} ค่าเรียนและรายละเอียดเปลี่ยนได้ทุกปี</p>
-    <div style="margin-top:18px"><table class="stack">
-      <thead><tr><th>หลักสูตร</th><th>ภาษา</th><th>ศูนย์</th><th>ระยะเวลา</th><th>ค่าเรียน</th><th>สถานะข้อมูล</th></tr></thead>
-      <tbody>${D.programs.map(p => `<tr>
-        <td class="nm" data-l="หลักสูตร"><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="badge sm" style="--c:${LINES[p.id].c}">${LINES[p.id].code}</span>${esc(p.name)}</span></td>
-        <td data-l="ภาษา" class="nw">${LANG[p.lang]}</td><td data-l="ศูนย์" class="nw">${CAMPUS[p.campus]}</td>
-        <td data-l="ระยะเวลา" class="nw">${yrs(p.years)}</td><td data-l="ค่าเรียน">${esc(p.fee)}</td><td data-l="สถานะข้อมูล">${vb(p.verify)}</td></tr>`).join("")}</tbody>
-    </table></div>
+    ${sh("ภาพรวมทั้งคณะ", "แผนที่สาย TBS", "หลักสูตรคือสายรถไฟ สาขาคือสถานี แตะสถานีไหนก็ได้เพื่อดูว่าเรียนอะไร เหมาะกับใคร และความจริงที่ควรรู้", ready ? '<span class="stk">สถานีสีเหลือง = เข้ากับคุณที่สุด</span>' : "")}
+    ${metro(fit, top)}
+  </div></section>
+  <section class="band"><div class="wrap">
+    ${sh("เลือกดูตามหลักสูตร", "6 หลักสูตร ป.ตรี", "ค่าเรียน ระยะเวลา ศูนย์ที่เรียน และทางเลือกในแต่ละหลักสูตร", `<a class="btn sm" href="#explore">ดูทั้งหมด${icon("arrow")}</a>`)}
+    <div class="pgrid">${D.programs.map(p => {
+      const L = LINES[p.id], ts = D.tracks.filter(t => t.prog === p.id);
+      return `<article class="pc" style="--c:${L.c}">
+        <header class="pc-h"><span class="tile">${icon(L.ic)}</span><div><h3>${esc(L.nm)}</h3><p>${LANG[p.lang]} · ${CAMPUS[p.campus]} · ${yrs(p.years)}</p></div><span class="code">${L.code}</span></header>
+        <div class="pc-b"><div class="tchips">${ts.map(t => `<span class="tchip">${esc(SHORT[t.id])}</span>`).join("")}</div>
+          <p class="pc-fee">ค่าเรียน <b>${esc(L.fee)}</b>${p.isNew ? " · เปิดรุ่นแรก 2569" : ""}</p></div>
+        <footer class="pc-f">${vb(p.verify)}<button type="button" class="lnk" data-prog="${p.id}">ดูรายละเอียด${icon("arrow")}</button></footer>
+      </article>`;
+    }).join("")}</div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    ${sh("ไม่ใช่ควิซทายนิสัย", "ผลลัพธ์มาจาก 4 ชั้นข้อมูล", "และบอกเหตุผลทุกข้อ ทั้งจุดที่เข้ากับคุณและจุดที่ไม่เข้า")}
+    <div class="how">
+      <div class="hw"><span class="tile" style="--c:var(--coral)">${icon("flag")}</span><b>ข้อจำกัดชีวิตจริง</b><span>ภาษา งบ ระยะเวลา และศูนย์ที่เรียน ปรับคะแนนแบบโปร่งใส</span></div>
+      <div class="hw"><span class="tile" style="--c:var(--yel)">${icon("heart")}</span><b>ความชอบและสถานการณ์</b><span>26 ข้อ วัด 10 มิติที่แต่ละสาขาต้องใช้จริง</span></div>
+      <div class="hw"><span class="tile" style="--c:var(--blue)">${icon("target")}</span><b>ทักษะและคุณค่า</b><span>สิ่งที่ถนัดตอนนี้ และสิ่งที่อยากได้จากชีวิตการทำงาน</span></div>
+      <div class="hw"><span class="tile" style="--c:var(--green)">${icon("ticket")}</span><b>ตั๋วของคุณ</b><span>อันดับครบ 14 ทาง พร้อมภารกิจทดลอง 7 วันก่อนตัดสินใจ</span></div>
+    </div>
+    <div class="row" style="margin-top:40px;justify-content:center"><a class="btn yel" href="#quiz">${icon("arrow")}${done ? "ทำต่อจากเดิม" : "เริ่มสำรวจเลย"}</a></div>
   </div></section>`;
 }
 
@@ -199,12 +253,12 @@ function stepper() {
   return `<div class="steps" id="stepper">${STEPS.map((st, i) => {
     const d = stepDone(st), t = stepTotal(st);
     return `<button type="button" class="step${i === S.step ? " on" : ""}" data-step="${i}" aria-current="${i === S.step ? "step" : "false"}">
-      <span class="bar"><i style="width:${Math.round(d / t * 100)}%"></i></span><span class="nm">${esc(st.nm)}</span><span class="ct">${d}/${t}</span></button>`;
+      <span class="nm">${esc(st.nm)}</span><span class="ct">${d}/${t}</span><span class="bar"><i style="width:${Math.round(d / t * 100)}%"></i></span></button>`;
   }).join("")}</div>`;
 }
 function quizBody(st) {
   if (st.id === "reality") return st.items.map(q => `<div class="qblock"><p class="qtext">${esc(q.q)}</p>
-    <div class="opts" role="group" aria-label="${esc(q.q)}">${q.opts.map(o => press("opt", q.id, o.v, esc(o.t))).join("")}</div></div>`).join("");
+    <div class="opts" role="group" aria-label="${esc(q.q)}">${q.opts.map(o => press("opt", q.id, o.v, `<span>${esc(o.t)}</span>`)).join("")}</div></div>`).join("");
   if (st.id === "interests" || st.id === "skills") {
     const sc = st.id === "skills" ? D.skillScale : D.scale;
     return st.items.map(q => `<div class="irow"><p class="qtext">${esc(q.q)}</p>
@@ -212,17 +266,17 @@ function quizBody(st) {
   }
   if (st.id === "scenarios") return st.items.map(q => `<div class="qblock"><p class="qtext">${esc(q.q)}</p>
     <div class="opts two" role="group" aria-label="${esc(q.q)}">${q.opts.map((o, i) => press("opt", q.id, i, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`)).join("")}</div></div>`).join("");
-  return `<p class="vcount" id="vcount">เลือกแล้ว ${S.vals.length}/3</p><div class="opts">${st.items.map(v =>
-    `<button type="button" class="opt vchip" data-val="${v.id}" aria-pressed="${S.vals.includes(v.id)}"><span class="k"></span><span>${esc(v.t)}</span></button>`).join("")}</div>`;
+  return `<div class="qblock"><span class="stk flat vcount" id="vcount">เลือกแล้ว ${S.vals.length}/3</span><div class="opts">${st.items.map(v =>
+    `<button type="button" class="opt vchip" data-val="${v.id}" aria-pressed="${S.vals.includes(v.id)}"><span class="k"></span><span>${esc(v.t)}</span></button>`).join("")}</div></div>`;
 }
 function quizMain() {
   const st = STEPS[S.step], last = S.step === STEPS.length - 1;
   return `${stepper()}
-    <div class="qhead"><h1 class="h2">${esc(st.title)}</h1><p>${esc(st.sub)}</p></div>
-    <div class="qbody">${quizBody(st)}</div>
+    <div class="qhead"><span class="stk">ส่วนที่ ${S.step + 1} จาก ${STEPS.length}</span><h1>${esc(st.title)}</h1><p>${esc(st.sub)}</p></div>
+    <div class="paper qcard">${quizBody(st)}</div>
     <div class="qnav">
       <button type="button" class="btn" data-nav="-1"${S.step === 0 ? " disabled" : ""}>ย้อนกลับ</button>
-      ${last ? '<a class="btn pri" href="#result">ดูผลลัพธ์</a>' : '<button type="button" class="btn pri" data-nav="1">ถัดไป</button>'}
+      ${last ? `<a class="btn yel" href="#result">${icon("ticket")}ดูผลลัพธ์</a>` : `<button type="button" class="btn pri" data-nav="1">ถัดไป${icon("arrow")}</button>`}
     </div>
     <div class="qfoot"><span id="qcount">ตอบแล้ว ${totalDone()} จาก ${totalQ} ข้อ</span><span>ข้ามข้อได้ แต่ยิ่งตอบครบ ผลยิ่งแม่น</span>
       <button type="button" class="lnk" data-reset>ล้างคำตอบทั้งหมด</button></div>`;
@@ -230,12 +284,12 @@ function quizMain() {
 function quiz() {
   return `<section class="band"><div class="wrap quiz">
     <div id="qmain">${quizMain()}</div>
-    <aside class="board" aria-live="polite">
-      <h3>ตอนนี้คุณใกล้สถานีไหน</h3><p id="bhint"></p>
+    <aside class="paper board" aria-live="polite">
+      <div class="bh"><h3>อันดับสดของคุณ</h3><span class="live">LIVE</span></div><p id="bhint"></p>
       <div class="blist idle" id="blist">${D.tracks.map(t => `<div class="brow" data-k="${t.id}" style="--c:${line(t).c}">
         <span class="bdot"></span><span class="bnm">${esc(SHORT[t.id])}<small>${esc(line(t).nm)}</small></span>
         <b class="bpct">–</b><span class="bbar"><i></i></span></div>`).join("")}</div>
-      <a class="btn sm" href="#result">ดูผลแบบละเอียด</a>
+      <a class="btn sm" href="#result">${icon("ticket")}ดูผลแบบละเอียด</a>
     </aside></div></section>
     <a class="mbar" id="mbar" href="#result"></a>`;
 }
@@ -243,9 +297,9 @@ function updateLive() {
   const list = $("#blist"); if (!list) return;
   const n = profile().n, hint = $("#bhint"), mbar = $("#mbar");
   if (n < 5) {
-    const msg = `ตอบอีก ${5 - n} ข้อ (ส่วนความชอบ สถานการณ์ หรือทักษะ) แล้วอันดับจะเริ่มขยับ`;
+    const msg = `ตอบอีก ${5 - n} ข้อในส่วนความชอบ สถานการณ์ หรือทักษะ แล้วอันดับจะเริ่มขยับ`;
     hint.textContent = msg; list.classList.add("idle");
-    if (mbar) mbar.innerHTML = `<span class="bdot" style="--c:var(--muted)"></span><span><small>อันดับสด</small><b>${esc(msg)}</b></span>`;
+    if (mbar) mbar.innerHTML = `<span class="bdot" style="--c:var(--soft)"></span><span><small>อันดับสด</small><b>ตอบอีก ${5 - n} ข้อเพื่อเริ่มเห็นผล</b></span>`;
     return;
   }
   const r = scoreAll().list;
@@ -270,7 +324,7 @@ function updateLive() {
   });
   if (mbar) {
     const x = r[0];
-    mbar.innerHTML = `<span class="bdot" style="--c:${line(x.t).c};background:var(--you);border-color:var(--ink)"></span>
+    mbar.innerHTML = `<span class="bdot" style="--c:var(--yel)"></span>
       <span><small>ใกล้ที่สุดตอนนี้ · ${esc(line(x.t).nm)}</small><b>${esc(SHORT[x.t.id])}</b></span><b class="bpct">${x.score}%</b>`;
   }
 }
@@ -283,24 +337,26 @@ function refreshQuizMeta() {
 /* result */
 function card(x, i, u) {
   const L = line(x.t);
-  return `<article class="card" style="--c:${L.c}">
-    <div class="chead"><span class="rk">#${i + 1}</span><span class="badge sm">${L.code}</span><span class="cprog">${esc(L.nm)}</span><b class="cfit">${x.score}%</b></div>
-    <h3>${esc(x.t.name)}</h3><p class="muted">${esc(x.t.tag)}</p>
+  return `<article class="rc" style="--c:${L.c}">
+    <header class="rc-h"><span class="rk">${i + 1}</span><div><h3>${esc(x.t.name)}</h3><p>${esc(L.nm)}</p></div><b class="cfit">${x.score}%</b></header>
+    <div class="rc-b"><p>${esc(x.t.tag)}</p>
     ${x.match.length ? `<h4>ทำไมถึงเข้ากับคุณ</h4><ul class="pl">${x.match.map(k => `<li>คุณได้คะแนนด้าน${esc(D.dims[k].th)}สูง (${pct(u[k])})</li>`).join("")}</ul>` : ""}
     ${x.gaps.length ? `<h4>สิ่งที่ต้องพิสูจน์ตัวเอง</h4><ul class="mi">${x.gaps.map(k => `<li>สาขานี้ใช้${esc(D.dims[k].th)}เยอะ แต่คะแนนคุณยังต่ำ (${pct(u[k])})</li>`).join("")}</ul>` : ""}
     ${x.mods.length ? `<h4>ปัจจัยที่ปรับคะแนน</h4><ul class="mods">${x.mods.map(m => `<li class="${m.v > 0 ? "up" : "down"}"><b>${m.v > 0 ? "+" : "−"}${Math.abs(m.v)}</b>${esc(m.txt)}</li>`).join("")}</ul>` : ""}
     <h4>ความจริงที่ควรรู้</h4><p class="small">${esc(x.t.truth)}</p>
     <div class="try"><h4>ภารกิจทดลอง 7 วัน</h4><p>${esc(x.t.tryIt)}</p></div>
-    <div class="cact"><button type="button" class="btn sm" data-open="${x.t.id}">ดูรายละเอียดเต็ม</button></div>
+    <div class="cact"><button type="button" class="btn sm" data-open="${x.t.id}">ดูรายละเอียดเต็ม${icon("arrow")}</button></div></div>
   </article>`;
 }
+let lastCelebrated = null;
 function result() {
   const { pr, list } = scoreAll();
-  if (pr.n < 10) return `<section class="band"><div class="wrap">
-    <h1 class="h2">ยังไม่มีผลลัพธ์</h1>
-    <p class="lead">ต้องตอบส่วนความชอบ สถานการณ์ หรือทักษะอย่างน้อย 10 ข้อก่อน ตอนนี้ตอบไปแล้ว ${pr.n} ข้อ</p>
-    <div class="row" style="margin-top:22px"><a class="btn pri" href="#quiz">${pr.n ? "ทำต่อ" : "เริ่มสำรวจ"}</a><a class="btn" href="#explore">ดูทุกสาขาก่อน</a></div>
-  </div></section>`;
+  if (pr.n < 10) return `<section class="band"><div class="wrap"><div class="paper" style="padding:clamp(24px,4vw,48px)">
+    <span class="stk">ยังไม่มีผลลัพธ์</span>
+    <h1 style="margin-top:14px">ตอบอีกนิดก่อนนะ</h1>
+    <p class="muted" style="margin-top:8px;max-width:60ch">ต้องตอบส่วนความชอบ สถานการณ์ หรือทักษะอย่างน้อย 10 ข้อ ตอนนี้ตอบไปแล้ว ${pr.n} ข้อ</p>
+    <div class="row" style="margin-top:22px"><a class="btn pri" href="#quiz">${icon("arrow")}${pr.n ? "ทำต่อ" : "เริ่มสำรวจ"}</a><a class="btn" href="#explore">ดูทุกสาขาก่อน</a></div>
+  </div></div></section>`;
   const u = pr.u, top = list[0], L = line(top.t), p = top.p;
   const dimsSorted = DK.slice().sort((a, b) => u[b] - u[a]);
   const close = list[0].score - list[1].score < 4;
@@ -308,49 +364,47 @@ function result() {
   return `<section class="band"><div class="wrap">
     <div class="ticket" style="--c:${L.c}">
       <div class="stub"><b>${L.code}</b><span>${esc(L.nm)}</span></div>
-      <div class="tmain"><p class="eyebrow">ปลายทางที่เข้ากับคุณที่สุด</p>
-        <h1>${esc(top.t.name)}</h1><p class="muted">${esc(top.t.tag)}</p>
+      <div class="tmain"><span class="stk">ปลายทางที่เข้ากับคุณที่สุด</span>
+        <h1>${esc(top.t.name)}</h1><p>${esc(top.t.tag)}</p>
         <div class="tmeta"><span>${LANG[p.lang]}</span><span>${CAMPUS[p.campus]}</span><span>${yrs(p.years)}</span>${p.isNew ? "<span>หลักสูตรใหม่</span>" : ""}</div></div>
       <div class="tfit"><div class="big">${top.score}<small>%</small></div><p>ความเข้ากัน</p></div>
     </div>
     ${close ? `<p class="note">อันดับ 1 กับ 2 ห่างกันไม่ถึง 4% ถือว่าสูสีมาก ให้ดูเหตุผลและลองทำภารกิจทดลองของทั้งสองทางก่อนตัดสินใจ</p>` : ""}
     ${partial ? `<p class="note">คุณตอบไป ${totalDone()} จาก ${totalQ} ข้อ ถ้า<a href="#quiz">ตอบให้ครบ</a> ผลจะแม่นขึ้น</p>` : ""}
-    <div class="row" style="margin-top:20px">
-      <button type="button" class="btn pri" data-copy>คัดลอกสรุปผล</button>
-      <button type="button" class="btn" data-cmptop>เปรียบเทียบ 3 อันดับแรก</button>
-      <a class="btn" href="#quiz">แก้คำตอบ</a>
+    <div class="row" style="margin-top:22px">
+      <button type="button" class="btn pri" data-copy>${icon("copy")}คัดลอกสรุปผล</button>
+      <button type="button" class="btn" data-cmptop>${icon("cols")}เทียบ 3 อันดับแรก</button>
+      <a class="btn" href="#quiz">${icon("edit")}แก้คำตอบ</a>
     </div>
 
-    <div class="sec"><h2>3 ทางที่เข้ากับคุณที่สุด</h2>
-      <p class="muted">แต่ละใบบอกทั้งเหตุผลที่เข้ากัน จุดที่ต้องพิสูจน์ และสิ่งที่ปรับคะแนนขึ้นหรือลง</p>
+    <div class="sec">${sh("Top 3", "3 ทางที่เข้ากับคุณที่สุด", "แต่ละใบบอกทั้งเหตุผลที่เข้ากัน จุดที่ต้องพิสูจน์ และสิ่งที่ปรับคะแนนขึ้นหรือลง")}
       <div class="cards">${list.slice(0, 3).map((x, i) => card(x, i, u)).join("")}</div></div>
 
-    <div class="sec"><h2>โปรไฟล์ 10 มิติของคุณ</h2>
-      <p class="muted">จุดเด่นที่สุดของคุณคือด้าน${esc(D.dims[dimsSorted[0]].th)} ${esc(D.dims[dimsSorted[1]].th)} และ${esc(D.dims[dimsSorted[2]].th)} ค่า 0–100 คิดเทียบกับคะแนนเต็มของข้อที่คุณตอบ</p>
-      <div class="prof">${dimsSorted.map((k, i) => `<div class="prow${i < 3 ? " hi" : ""}"><span>${esc(D.dims[k].th)}</span><span class="pbar"><i style="--w:${pct(u[k])}%"></i></span><b>${pct(u[k])}</b></div>`).join("")}</div></div>
+    <div class="sec">${sh("ตัวตนของคุณ", "โปรไฟล์ 10 มิติ", `จุดเด่นที่สุดคือด้าน${esc(D.dims[dimsSorted[0]].th)} ${esc(D.dims[dimsSorted[1]].th)} และ${esc(D.dims[dimsSorted[2]].th)} (ค่า 0–100 เทียบกับคะแนนเต็มของข้อที่คุณตอบ)`)}
+      <div class="paper prof">${dimsSorted.map((k, i) => `<div class="prow${i < 3 ? " hi" : ""}"><span>${esc(D.dims[k].th)}</span><span class="pbar"><i style="--w:${pct(u[k])}%"></i></span><b>${pct(u[k])}</b></div>`).join("")}</div></div>
 
-    <div class="sec"><h2>อันดับครบทั้ง 14 ทาง</h2>
-      <p class="muted">แตะแต่ละแถวเพื่อดูรายละเอียดของสาขา</p>
-      <div class="rank">${list.map((x, i) => `<button type="button" class="rrow" data-open="${x.t.id}" style="--c:${line(x.t).c}">
-        <span class="ri">${i + 1}</span><span class="rn"><span class="sdot" style="margin:0"></span><span>${esc(SHORT[x.t.id])}<small>${esc(line(x.t).nm)}</small></span></span>
+    <div class="sec">${sh("ครบทุกทาง", "อันดับทั้ง 14 ทาง", "แตะแต่ละแถวเพื่อดูรายละเอียดของสาขา")}
+      <div class="paper rank">${list.map((x, i) => `<button type="button" class="rrow" data-open="${x.t.id}" style="--c:${line(x.t).c}">
+        <span class="ri">${i + 1}</span><span class="rn"><span class="sdot" style="margin:0"></span><span><b>${esc(SHORT[x.t.id])}</b><small>${esc(line(x.t).nm)}</small></span></span>
         <span class="rbar"><i style="--w:${x.score}%"></i></span><b>${x.score}%</b></button>`).join("")}</div></div>
 
-    <div class="sec"><h2>อ่านผลให้ถูก</h2>
-      <div class="prose"><ul>
-        <li>ผลนี้คือจุดเริ่มต้นในการคิด ไม่ใช่คำตัดสิน คะแนนที่ห่างกันไม่ถึง 5% ให้ถือว่าพอๆ กัน</li>
-        <li>ลองทำภารกิจทดลอง 7 วันของ 2–3 อันดับแรก ความรู้สึกตอนลงมือทำจริงจะบอกอะไรได้มากกว่าแบบสำรวจ</li>
-        <li>คุยกับรุ่นพี่ตัวจริงในสาขานั้น และเช็กรายละเอียดหลักสูตรล่าสุดจากเว็บไซต์ของคณะก่อนตัดสินใจ</li>
-      </ul><p class="small muted">วิธีคิดคะแนนทั้งหมดเปิดให้ดูได้ที่หน้า <a href="#about">ข้อมูลและที่มา</a></p></div></div>
+    <div class="sec">${sh("ก่อนตัดสินใจ", "อ่านผลให้ถูก", "")}
+      <div class="how">
+        <div class="hw"><span class="tile" style="--c:var(--yel)">${icon("info")}</span><b>เป็นจุดเริ่มต้น</b><span>ไม่ใช่คำตัดสิน คะแนนที่ห่างกันไม่ถึง 5% ให้ถือว่าพอๆ กัน</span></div>
+        <div class="hw"><span class="tile" style="--c:var(--green)">${icon("flag")}</span><b>ลงมือลองจริง</b><span>ทำภารกิจทดลอง 7 วันของ 2–3 อันดับแรก ความรู้สึกตอนทำจริงบอกได้มากกว่า</span></div>
+        <div class="hw"><span class="tile" style="--c:var(--pink)">${icon("heart")}</span><b>คุยกับรุ่นพี่</b><span>ถามคนที่เรียนสาขานั้นอยู่จริง ว่าชีวิตประจำวันเป็นยังไง</span></div>
+        <div class="hw"><span class="tile" style="--c:var(--blue)">${icon("map")}</span><b>เช็กข้อมูลล่าสุด</b><span>ดูหลักสูตรและค่าเรียนล่าสุดจากเว็บของคณะ วิธีคิดคะแนนดูได้ที่หน้า <a href="#about">ที่มา</a></span></div>
+      </div></div>
   </div></section>`;
 }
 
 /* explore */
 const FILTERS = [["all", "ทั้งหมด"], ["th", "ภาคไทย"], ["en", "อินเตอร์"], ["rs", "รังสิต"], ["tp", "ท่าพระจันทร์"]];
 function explore() {
+  const extra = P[S.f] ? [[S.f, LINES[S.f].nm]] : [];
   return `<section class="band"><div class="wrap">
-    <h1 class="h2">สำรวจทุกสาขา</h1>
-    <p class="lead">ครบทั้ง 6 หลักสูตร 14 ทางเลือก พร้อมสิ่งที่เรียน คนที่เหมาะและไม่เหมาะ อาชีพ และความจริงที่ไม่ค่อยมีใครพูดถึง</p>
-    <div class="filters">${FILTERS.map(([v, l]) => `<button type="button" class="chip" data-f="${v}" aria-pressed="${S.f === v}">${l}</button>`).join("")}
+    ${sh("สำรวจทุกสาขา", "6 หลักสูตร 14 ทางเลือก", "สิ่งที่เรียน คนที่เหมาะและไม่เหมาะ อาชีพ และความจริงที่ไม่ค่อยมีใครพูดถึง")}
+    <div class="filters">${[...FILTERS, ...extra].map(([v, l]) => `<button type="button" class="chip" data-f="${v}" aria-pressed="${S.f === v}">${esc(l)}</button>`).join("")}
       <input class="search" id="q" type="search" placeholder="ค้นหา เช่น Data, CPA, ลงทุน" aria-label="ค้นหาสาขา"></div>
     <div id="exlist">${exList("")}</div>
   </div></section>`;
@@ -358,13 +412,13 @@ function explore() {
 function exList(q) {
   const fit = fitMap(), top = fit ? scoreAll().list[0].t.id : null;
   const ql = q.trim().toLowerCase();
-  const progs = D.programs.filter(p => S.f === "all" || p.lang === S.f || p.campus === S.f);
+  const progs = D.programs.filter(p => S.f === "all" || p.lang === S.f || p.campus === S.f || p.id === S.f);
   const html = progs.map(p => {
     const L = LINES[p.id];
     const ts = D.tracks.filter(t => t.prog === p.id && (!ql || [t.name, t.en, t.tag, ...t.careers, ...t.study, ...t.fit].join(" ").toLowerCase().includes(ql)));
     if (!ts.length) return "";
     return `<section class="prog" style="--c:${L.c}">
-      <header class="phead"><span class="badge">${L.code}</span><div><h2 class="h3">${esc(p.name)}${p.isNew ? '<span class="new">ใหม่</span>' : ""}</h2><p class="muted small">${esc(p.en)}</p></div>${vb(p.verify)}</header>
+      <header class="ph"><span class="badge">${L.code}</span><div><h2>${esc(p.name)}${p.isNew ? '<span class="new">ใหม่</span>' : ""}</h2><p>${esc(p.en)}</p></div>${vb(p.verify)}</header>
       <dl class="facts"><div><dt>ภาษา</dt><dd>${LANG[p.lang]}</dd></div><div><dt>ศูนย์</dt><dd>${CAMPUS[p.campus]}${p.id === "ibmp-mgt" ? " (ต้องเช็ก)" : ""}</dd></div>
         <div><dt>ระยะเวลา</dt><dd>${yrs(p.years)}</dd></div><div><dt>ค่าเรียน</dt><dd>${esc(p.fee)}</dd></div></dl>
       <p class="pnote">${esc(p.note)}</p>
@@ -372,7 +426,7 @@ function exList(q) {
         <div class="tc-top"><span class="sdot"></span><h3>${esc(t.name)}</h3>${fit ? `<b class="pill${t.id === top ? " y" : ""}">${fit[t.id]}%</b>` : ""}</div>
         <p>${esc(t.tag)}</p>
         <div class="chips">${t.careers.slice(0, 3).map(c => `<span>${esc(c)}</span>`).join("")}</div>
-        <div class="tc-act"><button type="button" class="lnk" data-open="${t.id}">รายละเอียด</button>
+        <div class="tc-act"><button type="button" class="lnk" data-open="${t.id}">รายละเอียด${icon("arrow")}</button>
           <button type="button" class="tog" data-cmp="${t.id}" aria-pressed="${S.cmp.includes(t.id)}">${S.cmp.includes(t.id) ? "อยู่ในรายการเทียบ" : "+ เปรียบเทียบ"}</button></div>
       </article>`).join("")}</div></section>`;
   }).join("");
@@ -385,10 +439,9 @@ function compare() {
   const opt = sel => `<option value="">ไม่เลือก</option>${D.programs.map(p => `<optgroup label="${esc(LINES[p.id].nm)}">${D.tracks.filter(t => t.prog === p.id).map(t =>
     `<option value="${t.id}"${t.id === sel ? " selected" : ""}>${esc(SHORT[t.id])}</option>`).join("")}</optgroup>`).join("")}`;
   return `<section class="band"><div class="wrap">
-    <h1 class="h2">เปรียบเทียบแบบเคียงกัน</h1>
-    <p class="lead">เลือกได้สูงสุด 3 ทาง ดูทุกเรื่องในแถวเดียวกัน ตั้งแต่ค่าเรียนไปจนถึงความจริงที่ควรรู้</p>
+    ${sh("เคียงกันชัดๆ", "เปรียบเทียบได้ 3 ทาง", "ทุกเรื่องอยู่ในแถวเดียวกัน ตั้งแต่ค่าเรียน ไปจนถึงความจริงที่ควรรู้")}
     <div class="pickers">${[0, 1, 2].map(i => `<div><label for="c${i}">ทางเลือกที่ ${i + 1}</label><select id="c${i}" data-pick="${i}">${opt(S.cmp[i])}</select></div>`).join("")}</div>
-    <div class="ctable" id="ctable">${cTable()}</div>
+    <div class="paper ctable" id="ctable">${cTable()}</div>
   </div></section>`;
 }
 function cTable() {
@@ -423,14 +476,12 @@ function cTable() {
 
 /* about */
 function about() {
-  return `<section class="band"><div class="wrap prose">
-    <h1 class="h2">ข้อมูลและที่มา</h1>
-    <p class="lead">เว็บนี้ทำขึ้นเพื่อช่วยคนที่สนใจคณะพาณิชยศาสตร์และการบัญชี มธ. ได้สำรวจตัวเองก่อนเลือก ไม่ใช่เว็บทางการของคณะหรือมหาวิทยาลัย</p>
-
+  return `<section class="band"><div class="wrap">
+    ${sh("โปร่งใสทุกตัวเลข", "ข้อมูลและที่มา", "เว็บนี้ทำขึ้นเพื่อช่วยคนที่สนใจคณะพาณิชยศาสตร์และการบัญชี มธ. ได้สำรวจตัวเองก่อนเลือก ไม่ใช่เว็บทางการของคณะหรือมหาวิทยาลัย")}
+    <div class="paper prose">
     <h2>สถานะของข้อมูล</h2>
     <p>${vb("ok")} หมายถึงยืนยันได้จากเว็บไซต์หรือเอกสารของคณะ ส่วน ${vb("check")} หมายถึงมาจากแหล่งรอง เช่น เว็บแนะแนว หรือแหล่งข้อมูลยังขัดกันอยู่ ควรตรวจสอบกับคณะก่อนใช้ตัดสินใจ</p>
     <p>จุดที่ยังต้องเช็กมากที่สุดคือ รายชื่อเอกของ บธ.บ. ภาคไทยตามหลักสูตรปรับปรุง 2566 (โดยเฉพาะเอกธุรกิจระหว่างประเทศ โลจิสติกส์และการขนส่ง) ศูนย์และค่าเรียนของหลักสูตรควบตรี-โท ชื่อปริญญาภาษาไทยของ BBM และค่าเรียนภาคไทย</p>
-
     <h2>คำนวณผลยังไง</h2>
     <p>ทุกคำตอบในส่วนความชอบ สถานการณ์ และทักษะ จะถูกแปลงเป็นคะแนนใน 10 มิติ ได้แก่ ${DK.map(k => esc(D.dims[k].th)).join(" · ")} แต่ละมิติคิดเป็นสัดส่วนของคะแนนเต็มในข้อที่คุณตอบ ส่วนทักษะมีน้ำหนัก 0.6 เท่าของความชอบ</p>
     <p>แต่ละสาขามีน้ำหนักมิติของตัวเอง (ดูได้ในหน้าเปรียบเทียบ) คะแนนพื้นฐานคือ 60% ของความคล้ายของรูปทรงโปรไฟล์ (cosine similarity) บวก 40% ของคะแนนเฉลี่ยถ่วงน้ำหนักในมิติที่สาขานั้นใช้ จากนั้นปรับด้วยข้อจำกัดชีวิตจริงและคุณค่าที่คุณเลือก:</p>
@@ -442,14 +493,13 @@ function about() {
       <li>ความชัดเจน: ยังไม่รู้เลยกับหลักสูตรที่ไม่มีเอก +7 · เลือกเอกทีหลังได้ +4 · ต้องล็อกสายตอนสมัคร −4 (และปรับกลับกันเล็กน้อยสำหรับคนที่รู้ทางแล้ว)</li>
       <li>คุณค่าที่เลือก: สาขาที่ตอบโจทย์ +4 ต่อข้อ</li>
     </ul>
-
     <h2>ข้อจำกัด</h2>
     <p>แบบสำรวจนี้ไม่ใช่แบบทดสอบทางจิตวิทยาที่ผ่านการรับรอง น้ำหนักของแต่ละสาขามาจากการวิเคราะห์เนื้อหาที่เรียนและลักษณะงาน ไม่ได้มาจากข้อมูลนักศึกษาจริง ให้ใช้เป็นจุดเริ่มต้นในการคิดและหาข้อมูลต่อ</p>
     <p>คำตอบทั้งหมดเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น ไม่มีการส่งไปที่ไหน</p>
-
     <h2>แหล่งข้อมูล</h2>
     <ul>${D.sources.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>
     <p class="muted small">อัปเดตข้อมูลล่าสุด ${esc(D.updated)}</p>
+    </div>
   </div></section>`;
 }
 
@@ -460,19 +510,22 @@ function openTrack(id) {
   const p = P[t.prog], L = line(t), fit = fitMap();
   const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
   $("#dlgBody").innerHTML = `<div style="--c:${L.c}">
-    <div class="dh"><span class="badge lg">${L.code}</span><div><p>${esc(p.name)}</p><p>${LANG[p.lang]} · ${CAMPUS[p.campus]} · ${yrs(p.years)}</p></div></div>
-    <h2 id="dlgTitle">${esc(t.name)}</h2><p class="muted">${esc(t.en)}</p><p style="margin-top:4px">${vb(vfy(t))}</p>
-    <p style="margin-top:12px;font-size:17px">${esc(t.tag)}</p>
-    ${fit ? `<p class="note">ความเข้ากันกับคุณ <b class="big2" style="font-size:22px">${fit[id]}%</b></p>` : ""}
-    <h4>เรียนอะไรบ้าง</h4>${ul(t.study)}
-    <div class="dgrid"><div><h4>เหมาะกับคนที่</h4>${ul(t.fit)}</div><div><h4>อาจไม่เหมาะกับคนที่</h4>${ul(t.notFit)}</div></div>
-    <h4>อาชีพหลังจบ</h4><div class="chips">${t.careers.map(c => `<span>${esc(c)}</span>`).join("")}</div>
-    <div class="callout"><h4>ความจริงที่ควรรู้</h4><p>${esc(t.truth)}</p></div>
-    <div class="callout"><h4>ภารกิจทดลอง 7 วัน</h4><p>${esc(t.tryIt)}</p></div>
-    <div class="callout"><h4>เกี่ยวกับหลักสูตร</h4><p>${esc(p.note)}</p><p class="small muted" style="margin-top:6px">ค่าเรียน: ${esc(p.fee)}</p></div>
-    <div class="dact"><button type="button" class="btn pri" data-cmp="${id}" aria-pressed="${S.cmp.includes(id)}">${S.cmp.includes(id) ? "เอาออกจากรายการเทียบ" : "เพิ่มเข้ารายการเทียบ"}</button>
-      <a class="btn" href="#compare" data-close>ไปหน้าเปรียบเทียบ</a></div></div>`;
+    <div class="dtop"><div class="dh"><span class="badge lg">${L.code}</span><div><p>${esc(p.name)}</p><p>${LANG[p.lang]} · ${CAMPUS[p.campus]} · ${yrs(p.years)}</p></div></div>
+      <h2 id="dlgTitle">${esc(t.name)}</h2><p class="en">${esc(t.en)}</p></div>
+    <div class="dbody">
+      <div class="row" style="justify-content:space-between">${vb(vfy(t))}${fit ? `<span class="stk flat">ความเข้ากันกับคุณ ${fit[id]}%</span>` : ""}</div>
+      <p class="lead2" style="margin-top:12px">${esc(t.tag)}</p>
+      <h4>เรียนอะไรบ้าง</h4>${ul(t.study)}
+      <div class="dgrid"><div><h4>เหมาะกับคนที่</h4>${ul(t.fit)}</div><div><h4>อาจไม่เหมาะกับคนที่</h4>${ul(t.notFit)}</div></div>
+      <h4>อาชีพหลังจบ</h4><div class="chips">${t.careers.map(c => `<span>${esc(c)}</span>`).join("")}</div>
+      <div class="callout"><h4>ความจริงที่ควรรู้</h4><p>${esc(t.truth)}</p></div>
+      <div class="callout y"><h4>ภารกิจทดลอง 7 วัน</h4><p>${esc(t.tryIt)}</p></div>
+      <div class="callout"><h4>เกี่ยวกับหลักสูตร</h4><p>${esc(p.note)}</p><p class="small muted" style="margin-top:6px">ค่าเรียน: ${esc(p.fee)}</p></div>
+      <div class="dact"><button type="button" class="btn pri" data-cmp="${id}" aria-pressed="${S.cmp.includes(id)}">${S.cmp.includes(id) ? "เอาออกจากรายการเทียบ" : "เพิ่มเข้ารายการเทียบ"}</button>
+        <a class="btn" href="#compare" data-close>${icon("cols")}ไปหน้าเปรียบเทียบ</a></div>
+    </div></div>`;
   if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+  dlg.scrollTop = 0;
 }
 const closeDlg = () => { if (dlg.open) dlg.close ? dlg.close() : dlg.removeAttribute("open"); };
 $("#dlgClose").addEventListener("click", closeDlg);
@@ -499,7 +552,7 @@ function summary() {
 function copySummary() {
   const text = summary();
   const fallback = () => {
-    $("#dlgBody").innerHTML = `<h2 id="dlgTitle">คัดลอกสรุปผล</h2><p class="muted" style="margin-top:6px">เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ เลือกข้อความด้านล่างแล้วคัดลอกเองได้เลย</p><textarea class="copy" readonly>${esc(text)}</textarea>`;
+    $("#dlgBody").innerHTML = `<div class="dbody" style="padding-top:28px"><h2 id="dlgTitle">คัดลอกสรุปผล</h2><p class="muted" style="margin-top:6px;padding-right:50px">เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ เลือกข้อความด้านล่างแล้วคัดลอกเองได้เลย</p><textarea class="copy" readonly>${esc(text)}</textarea></div>`;
     if (!dlg.open && dlg.showModal) dlg.showModal();
     const ta = $("textarea.copy"); ta.focus(); ta.select();
   };
@@ -508,13 +561,13 @@ function copySummary() {
 let resetArm = 0;
 function resetAll(btn) {
   if (Date.now() - resetArm > 4000) { resetArm = Date.now(); btn.textContent = "แน่ใจไหม? กดอีกครั้งเพื่อล้าง"; return; }
-  S.ans = {}; S.vals = []; S.step = 0; save(); resetArm = 0;
+  S.ans = {}; S.vals = []; S.step = 0; save(); resetArm = 0; lastCelebrated = null;
   toast("ล้างคำตอบแล้ว"); render();
 }
 
 const app = $("#app");
 app.addEventListener("click", e => {
-  const b = e.target.closest("[data-q],[data-val],[data-nav],[data-step],[data-open],[data-cmp],[data-copy],[data-cmptop],[data-reset],[data-f]");
+  const b = e.target.closest("[data-q],[data-val],[data-nav],[data-step],[data-open],[data-cmp],[data-copy],[data-cmptop],[data-reset],[data-f],[data-prog]");
   if (!b) return;
   if (b.dataset.q) {
     const q = b.dataset.q, raw = b.dataset.v;
@@ -537,6 +590,7 @@ app.addEventListener("click", e => {
   }
   if (b.dataset.open) { openTrack(b.dataset.open); return; }
   if (b.dataset.cmp) { toggleCmp(b.dataset.cmp); return; }
+  if (b.dataset.prog) { S.f = b.dataset.prog; save(); location.hash = "explore"; return; }
   if (b.hasAttribute("data-copy")) { copySummary(); return; }
   if (b.hasAttribute("data-cmptop")) { S.cmp = scoreAll().list.slice(0, 3).map(x => x.t.id); save(); location.hash = "compare"; return; }
   if (b.hasAttribute("data-reset")) { resetAll(b); return; }
@@ -558,19 +612,35 @@ app.addEventListener("change", e => {
   S.cmp = [...new Set(c)]; save(); $("#ctable").innerHTML = cTable();
 });
 
+/* theme toggle */
+$("#theme").addEventListener("click", () => {
+  const root = document.documentElement;
+  const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try { localStorage.setItem("tbs-theme", next); } catch (e) {}
+  const mc = $('meta[name="theme-color"]'); if (mc) mc.content = next === "dark" ? "#17120f" : "#f7f0e3";
+  toast(next === "dark" ? "เปลี่ยนเป็นโทนมืดแล้ว" : "เปลี่ยนเป็นโทนสว่างแล้ว");
+});
+
 /* ---------- router ---------- */
 const VIEWS = { home, quiz, result, explore, compare, about };
+const TITLES = { home: "TBS Major Match", quiz: "ค้นหาตัวเอง · TBS Major Match", result: "ผลของฉัน · TBS Major Match", explore: "สำรวจสาขา · TBS Major Match", compare: "เปรียบเทียบ · TBS Major Match", about: "ข้อมูลและที่มา · TBS Major Match" };
 function render() {
   const h = location.hash.slice(1);
   const r = VIEWS[h] && h !== "home" ? h : "home";
   document.body.dataset.route = r;
-  $$("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.r === r));
+  $$("#tabs a, #dock a").forEach(a => a.classList.toggle("on", a.dataset.r === r));
   closeDlg();
   app.innerHTML = VIEWS[r]();
   app.classList.remove("in"); void app.offsetWidth; app.classList.add("in");
   if (r === "quiz") updateLive();
   if (r === "compare") save();
-  document.title = { home: "TBS Major Match", quiz: "ค้นหาตัวเอง · TBS Major Match", result: "ผลของฉัน · TBS Major Match", explore: "สำรวจทุกสาขา · TBS Major Match", compare: "เปรียบเทียบ · TBS Major Match", about: "ข้อมูลและที่มา · TBS Major Match" }[r];
+  if (r === "result" && resultReady()) {
+    const top = scoreAll().list[0].t.id;
+    if (lastCelebrated !== top) { lastCelebrated = top; setTimeout(confetti, 250); }
+  }
+  document.title = TITLES[r];
 }
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 
