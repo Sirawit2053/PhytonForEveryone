@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TBS Major Match</title>
+<meta name="description" content="สำรวจตัวเองว่าหลักสูตรและสาขาไหนของคณะพาณิชยศาสตร์และการบัญชี มธ. เหมาะกับคุณที่สุด (เว็บไม่เป็นทางการ)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9.5" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="13" cy="13" r="4" fill="#ffd23f"/></svg>TBS Major Match</a>
+  <nav class="tabs" id="tabs">
+    <a href="#quiz" data-r="quiz">ค้นหาตัวเอง</a>
+    <a href="#result" data-r="result">ผลของฉัน</a>
+    <a href="#explore" data-r="explore">สำรวจทุกสาขา</a>
+    <a href="#compare" data-r="compare">เปรียบเทียบ</a>
+    <a href="#about" data-r="about">ข้อมูลและที่มา</a>
+  </nav>
+</header>
+
+<main id="app">
+  <section class="band"><p>กำลังโหลด…</p></section>
+</main>
+
+<footer class="foot band">
+  <p><strong>เว็บนี้ไม่ใช่เว็บทางการ</strong> และไม่มีส่วนเกี่ยวข้องกับคณะพาณิชยศาสตร์และการบัญชี มหาวิทยาลัยธรรมศาสตร์ ทำขึ้นเพื่อช่วยให้คนที่สนใจได้สำรวจตัวเองก่อนตัดสินใจ ข้อมูลหลักสูตรอาจเปลี่ยนได้ทุกปี ก่อนตัดสินใจจริงให้ตรวจสอบกับเว็บไซต์ของคณะเสมอ</p>
+  <p class="muted">ผลแบบสำรวจไม่ใช่แบบทดสอบทางจิตวิทยาที่ผ่านการรับรอง ใช้เป็นจุดเริ่มต้นในการคิด ไม่ใช่คำตัดสิน</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-in">
+    <button class="x" id="dlgClose" aria-label="ปิด">×</button>
+    <div id="dlgBody"></div>
+  </div>
+</dialog>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
