@@ -7,12 +7,12 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const icon = (n, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 const LINES = {
-  "acc-th":   { code: "AC", c: "var(--l1)", nm: "บัญชีบัณฑิต", ic: "calc", fee: "ภาคไทย อัตรามหาวิทยาลัย" },
-  "bba-th":   { code: "BA", c: "var(--l2)", nm: "บริหารธุรกิจบัณฑิต", ic: "case", fee: "ภาคไทย อัตรามหาวิทยาลัย" },
-  "ibmp-acc": { code: "IA", c: "var(--l3)", nm: "ควบตรี-โท บัญชี (IBMP)", ic: "cap", fee: "ยังไม่ยืนยัน" },
-  "ibmp-mgt": { code: "IM", c: "var(--l4)", nm: "ควบตรี-โท บริหาร (IBMP)", ic: "target", fee: "ยังไม่ยืนยัน" },
-  "bba-intl": { code: "BI", c: "var(--l5)", nm: "BBA International", ic: "globe", fee: "ราว 120,000 บาท/เทอม" },
-  "bbm-intl": { code: "BM", c: "var(--l6)", nm: "BBM International", ic: "spark", fee: "ราว 137,500 บาท/เทอม" }
+  "acc-th":   { code: "AC", c: "var(--l1)", nm: "บัญชีบัณฑิต", ic: "calc" },
+  "bba-th":   { code: "BA", c: "var(--l2)", nm: "บริหารธุรกิจบัณฑิต", ic: "case" },
+  "ibmp-acc": { code: "IA", c: "var(--l3)", nm: "ควบตรี-โท บัญชี (IBMP)", ic: "cap" },
+  "ibmp-mgt": { code: "IM", c: "var(--l4)", nm: "ควบตรี-โท บริหาร (IBMP)", ic: "target" },
+  "bba-intl": { code: "BI", c: "var(--l5)", nm: "BBA International", ic: "globe" },
+  "bbm-intl": { code: "BM", c: "var(--l6)", nm: "BBM International", ic: "spark" }
 };
 const SHORT = {
   "acc-th": "การบัญชี", "fin-th": "การเงิน", "mkt-th": "การตลาด", "mgt-th": "องค์การ ประกอบการ HR",
@@ -230,7 +230,7 @@ function home() {
       return `<article class="pc" style="--c:${L.c}">
         <header class="pc-h"><span class="tile">${icon(L.ic)}</span><div><h3>${esc(L.nm)}</h3><p>${LANG[p.lang]} · ${CAMPUS[p.campus]} · ${yrs(p.years)}</p></div><span class="code">${L.code}</span></header>
         <div class="pc-b"><div class="tchips">${ts.map(t => `<span class="tchip">${esc(SHORT[t.id])}</span>`).join("")}</div>
-          <p class="pc-fee">ค่าเรียน <b>${esc(L.fee)}</b>${p.isNew ? " · เปิดรุ่นแรก 2569" : ""}</p></div>
+          <p class="pc-fee">ค่าเรียน <b>${esc(p.feeTerm)}</b><span>รวม ${esc(p.feeTotal)}</span></p></div>
         <footer class="pc-f">${vb(p.verify)}<button type="button" class="lnk" data-prog="${p.id}">ดูรายละเอียด${icon("arrow")}</button></footer>
       </article>`;
     }).join("")}</div>
@@ -419,9 +419,11 @@ function exList(q) {
     if (!ts.length) return "";
     return `<section class="prog" style="--c:${L.c}">
       <header class="ph"><span class="badge">${L.code}</span><div><h2>${esc(p.name)}${p.isNew ? '<span class="new">ใหม่</span>' : ""}</h2><p>${esc(p.en)}</p></div>${vb(p.verify)}</header>
-      <dl class="facts"><div><dt>ภาษา</dt><dd>${LANG[p.lang]}</dd></div><div><dt>ศูนย์</dt><dd>${CAMPUS[p.campus]}${p.id === "ibmp-mgt" ? " (ต้องเช็ก)" : ""}</dd></div>
-        <div><dt>ระยะเวลา</dt><dd>${yrs(p.years)}</dd></div><div><dt>ค่าเรียน</dt><dd>${esc(p.fee)}</dd></div></dl>
+      <dl class="facts"><div><dt>ภาษา · ศูนย์</dt><dd>${LANG[p.lang]} · ${CAMPUS[p.campus]}</dd></div><div><dt>ระยะเวลา</dt><dd>${yrs(p.years)}${p.credits ? ` · ${p.credits} หน่วยกิต` : ""}</dd></div>
+        <div class="fee"><dt>ค่าเรียนต่อเทอม</dt><dd>${esc(p.feeTerm)}</dd></div><div class="fee"><dt>รวมทั้งหลักสูตร</dt><dd>${esc(p.feeTotal)}</dd></div></dl>
       <p class="pnote">${esc(p.note)}</p>
+      <details class="feed"><summary>${icon("info")}รายละเอียดค่าเรียนและที่มา <span>${esc(p.seats)} · ใช้กับ${esc(p.feeFor)}</span></summary>
+        <p>${esc(p.fee)}</p><ul>${p.src.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></details>
       <div class="tgrid">${ts.map(t => `<article class="tcard">
         <div class="tc-top"><span class="sdot"></span><h3>${esc(t.name)}</h3>${fit ? `<b class="pill${t.id === top ? " y" : ""}">${fit[t.id]}%</b>` : ""}</div>
         <p>${esc(t.tag)}</p>
@@ -449,13 +451,14 @@ function cTable() {
   if (!ids.length) return `<p class="empty">เลือกอย่างน้อย 1 ทางเพื่อเริ่มเปรียบเทียบ</p>`;
   const fit = fitMap();
   const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  const when = t => t.later ? "เลือกเอกหลังเข้าเรียน (ช่วงปลายปี 1 ถึงปี 2)" : t.gen ? "ไม่มีเอก เรียนกว้างทั้งหลักสูตร" : t.prog === "bba-intl" ? "เลือกสาขาภายในหลักสูตร BBA (ช่วงเวลาให้เช็กกับหลักสูตร)" : "ล็อกสายตั้งแต่ตอนสมัคร";
+  const when = t => t.later ? "เลือกเอกหลังเข้าเรียน ตามเกณฑ์ของคณะ" : t.gen ? "ไม่มีเอก เรียนกว้างทั้งหลักสูตร" : t.prog === "bba-intl" ? "เลือกเอกภายใน BBA ได้แบบเอกเดียว เอก+โท หรือเอกคู่" : "ล็อกสายตั้งแต่ตอนสมัคร";
   const dims = t => `<div class="dims">${Object.keys(t.w).sort((a, b) => t.w[b] - t.w[a]).slice(0, 4).map(k =>
     `<div><span>${esc(D.dims[k].th)}</span><span class="m"><i style="width:${t.w[k] / 3 * 100}%"></i></span></div>`).join("")}</div>`;
   const rows = [
     ["หลักสูตร", t => esc(P[t.prog].name)],
     ["ภาษา / ศูนย์ / ระยะเวลา", t => `${LANG[P[t.prog].lang]} · ${CAMPUS[P[t.prog].campus]} · ${yrs(P[t.prog].years)}`],
-    ["ค่าเรียน", t => esc(P[t.prog].fee)],
+    ["ค่าเรียน", t => `<b>${esc(P[t.prog].feeTerm)}</b><br><span class="muted small">รวม ${esc(P[t.prog].feeTotal)} · ใช้กับ${esc(P[t.prog].feeFor)}</span>`],
+    ["รับต่อปี", t => esc(P[t.prog].seats)],
     ["เลือกสายเมื่อไหร่", t => esc(when(t))],
     ["ความเข้ากันกับคุณ", t => fit ? `<span class="big2">${fit[t.id]}%</span>` : '<a href="#quiz">ทำแบบสำรวจก่อน</a>'],
     ["มิติที่สาขานี้ใช้มาก", dims],
@@ -481,13 +484,16 @@ function about() {
     <div class="paper prose">
     <h2>สถานะของข้อมูล</h2>
     <p>${vb("ok")} หมายถึงยืนยันได้จากเว็บไซต์หรือเอกสารของคณะ ส่วน ${vb("check")} หมายถึงมาจากแหล่งรอง เช่น เว็บแนะแนว หรือแหล่งข้อมูลยังขัดกันอยู่ ควรตรวจสอบกับคณะก่อนใช้ตัดสินใจ</p>
-    <p>จุดที่ยังต้องเช็กมากที่สุดคือ รายชื่อเอกของ บธ.บ. ภาคไทยตามหลักสูตรปรับปรุง 2566 (โดยเฉพาะเอกธุรกิจระหว่างประเทศ โลจิสติกส์และการขนส่ง) ศูนย์และค่าเรียนของหลักสูตรควบตรี-โท ชื่อปริญญาภาษาไทยของ BBM และค่าเรียนภาคไทย</p>
+    <p>รอบอัปเดต ${esc(D.updated)} ตรวจรายชื่อหลักสูตร วิชาเอก ศูนย์ที่เรียน และค่าเรียนของทั้ง 6 หลักสูตรกับเว็บไซต์ เอกสารหลักสูตร และประกาศของ มธ. และคณะโดยตรงแล้ว สิ่งที่ยังต้องรู้ไว้คือค่าเรียนเปลี่ยนตามปีที่เข้าเรียน ตัวเลขในเว็บนี้จึงระบุรุ่นที่ใช้ไว้ทุกครั้ง</p>
+    <h2>ค่าเรียนล่าสุด</h2>
+    <div class="feetab"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>หลักสูตร</th><th>ต่อเทอม</th><th>รวมโดยประมาณ</th><th>ใช้กับ</th></tr></thead><tbody>${D.programs.map(p => `<tr style="--c:${LINES[p.id].c}"><th scope="row"><span class="badge sm">${LINES[p.id].code}</span>${esc(LINES[p.id].nm)}</th><td data-l="ต่อเทอม"><b>${words(p.feeTerm)}</b></td><td data-l="รวม">${esc(p.feeTotal)}</td><td data-l="ใช้กับ">${esc(p.feeFor)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">ภาคปกติ (บช.บ., บธ.บ. และช่วง ป.ตรี ของ IBMP) จ่ายอัตราเหมาจ่ายของคณะตามประกาศ มธ. ส่วน BBA และ BBM ใช้อัตราของหลักสูตรนานาชาติแต่ละหลักสูตร ผู้ที่ไม่ใช่สัญชาติไทยในภาคปกติจ่ายค่าบำรุงเพิ่ม 9,913 บาท/เทอม ยังไม่รวมค่าหอ ค่าเดินทาง และค่าใช้จ่ายส่วนตัว</p>
     <h2>คำนวณผลยังไง</h2>
     <p>ทุกคำตอบในส่วนความชอบ สถานการณ์ และทักษะ จะถูกแปลงเป็นคะแนนใน 10 มิติ ได้แก่ ${DK.map(k => esc(D.dims[k].th)).join(" · ")} แต่ละมิติคิดเป็นสัดส่วนของคะแนนเต็มในข้อที่คุณตอบ ส่วนทักษะมีน้ำหนัก 0.6 เท่าของความชอบ</p>
     <p>แต่ละสาขามีน้ำหนักมิติของตัวเอง (ดูได้ในหน้าเปรียบเทียบ) คะแนนพื้นฐานคือ 60% ของความคล้ายของรูปทรงโปรไฟล์ (cosine similarity) บวก 40% ของคะแนนเฉลี่ยถ่วงน้ำหนักในมิติที่สาขานั้นใช้ จากนั้นปรับด้วยข้อจำกัดชีวิตจริงและคุณค่าที่คุณเลือก:</p>
     <ul>
       <li>ภาษา: อยากเรียนไทยแต่หลักสูตรเป็นอินเตอร์ −30 · ยังไม่มั่นใจภาษาอังกฤษ −8 · พร้อมเรียนภาษาอังกฤษ +3 · ทักษะอังกฤษต่ำ −6</li>
-      <li>งบ: ภาคไทยเท่านั้นกับหลักสูตรราวล้านบาท −30 · งบระดับกลาง −6 · ค่าเรียนยังไม่ยืนยัน −4</li>
+      <li>งบ: ภาคไทยเท่านั้นกับหลักสูตรราวล้านบาท −30 · งบระดับกลาง −6</li>
       <li>ระยะเวลา: อยากจบเร็วกับ 3.5 ปี +6 · กับ 5 ปี −12 · ตั้งใจ 4 ปีกับ 5 ปี −7 · อยากได้โทกับหลักสูตรควบ +10</li>
       <li>ศูนย์ที่ไม่ตรงกับที่อยากเรียน −5</li>
       <li>ความชัดเจน: ยังไม่รู้เลยกับหลักสูตรที่ไม่มีเอก +7 · เลือกเอกทีหลังได้ +4 · ต้องล็อกสายตอนสมัคร −4 (และปรับกลับกันเล็กน้อยสำหรับคนที่รู้ทางแล้ว)</li>
@@ -520,7 +526,8 @@ function openTrack(id) {
       <h4>อาชีพหลังจบ</h4><div class="chips">${t.careers.map(c => `<span>${esc(c)}</span>`).join("")}</div>
       <div class="callout"><h4>ความจริงที่ควรรู้</h4><p>${esc(t.truth)}</p></div>
       <div class="callout y"><h4>ภารกิจทดลอง 7 วัน</h4><p>${esc(t.tryIt)}</p></div>
-      <div class="callout"><h4>เกี่ยวกับหลักสูตร</h4><p>${esc(p.note)}</p><p class="small muted" style="margin-top:6px">ค่าเรียน: ${esc(p.fee)}</p></div>
+      <div class="callout"><h4>เกี่ยวกับหลักสูตร</h4><p>${esc(p.note)}</p></div>
+      <div class="callout"><h4>ค่าเรียน: ${esc(p.feeTerm)} · รวม ${esc(p.feeTotal)}</h4><p>${esc(p.fee)}</p><p class="small muted" style="margin-top:6px">ที่มา: ${p.src.slice(0, 2).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p></div>
       <div class="dact"><button type="button" class="btn pri" data-cmp="${id}" aria-pressed="${S.cmp.includes(id)}">${S.cmp.includes(id) ? "เอาออกจากรายการเทียบ" : "เพิ่มเข้ารายการเทียบ"}</button>
         <a class="btn" href="#compare" data-close>${icon("cols")}ไปหน้าเปรียบเทียบ</a></div>
     </div></div>`;
@@ -610,17 +617,6 @@ app.addEventListener("change", e => {
   if (e.target.dataset.pick == null) return;
   const c = [0, 1, 2].map(i => $("#c" + i).value).filter(Boolean);
   S.cmp = [...new Set(c)]; save(); $("#ctable").innerHTML = cTable();
-});
-
-/* theme toggle */
-$("#theme").addEventListener("click", () => {
-  const root = document.documentElement;
-  const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const next = cur === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  try { localStorage.setItem("tbs-theme", next); } catch (e) {}
-  const mc = $('meta[name="theme-color"]'); if (mc) mc.content = next === "dark" ? "#17120f" : "#f7f0e3";
-  toast(next === "dark" ? "เปลี่ยนเป็นโทนมืดแล้ว" : "เปลี่ยนเป็นโทนสว่างแล้ว");
 });
 
 /* ---------- router ---------- */
