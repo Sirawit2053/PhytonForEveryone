@@ -17,6 +17,51 @@ window.TBS = {
     place: { th: "สินทรัพย์จับต้องได้และเมือง", short: "อสังหา/เมือง" }
   },
 
+  /* กลุ่มงาน 9 ด้าน ใช้กับคำถาม "งานจริง" (cs = คำค้นคอร์สเรียนฟรี, yt = คำค้นคลิปชีวิตการทำงานจริง) */
+  fields: {
+    acc: { th: "บัญชีและการสอบบัญชี", cs: "financial accounting", yt: "day in the life auditor" },
+    fin: { th: "การเงินและการลงทุน", cs: "corporate finance", yt: "day in the life investment analyst" },
+    mkt: { th: "การตลาดและแบรนด์", cs: "digital marketing", yt: "day in the life brand manager" },
+    mgt: { th: "คน องค์กร และการสร้างธุรกิจ", cs: "human resource management", yt: "day in the life HR business partner" },
+    ops: { th: "ระบบงานและโซ่อุปทาน", cs: "supply chain management", yt: "day in the life supply chain analyst" },
+    ib:  { th: "การค้าระหว่างประเทศและโลจิสติกส์", cs: "international business logistics", yt: "day in the life freight forwarder" },
+    mis: { th: "ข้อมูลและระบบสารสนเทศ", cs: "data analytics", yt: "day in the life business analyst" },
+    re:  { th: "อสังหาริมทรัพย์", cs: "real estate investment", yt: "day in the life real estate developer" },
+    gm:  { th: "บริหารภาพรวมและนวัตกรรม", cs: "business strategy design thinking", yt: "day in the life management trainee" }
+  },
+
+  /* ส่วน "งานจริง" (0-4): งานที่คนจบแต่ละด้านทำจริง ด้านละ 3 งาน ตัวแปร f = กลุ่มงาน, d = มิติที่ใช้ */
+  tasks: [
+    { id: "acc1", f: "acc", t: "ตรวจว่าตัวเลขในงบการเงินตรงกับเอกสารจริงทุกรายการ", d: { prec: 2, num: 1 } },
+    { id: "acc2", f: "acc", t: "ไล่หาว่าเงิน 3,000 บาทที่หายไปจากบัญชีไปอยู่ตรงไหน", d: { prec: 1.5, num: 1 } },
+    { id: "acc3", f: "acc", t: "วางแผนภาษีให้บริษัทจ่ายถูกต้องและไม่เสียเกินจำเป็น", d: { num: 1, prec: 1 } },
+    { id: "fin1", f: "fin", t: "วิเคราะห์ว่าหุ้นตัวไหนราคาถูกกว่ามูลค่าที่ควรเป็น", d: { risk: 2, num: 1 } },
+    { id: "fin2", f: "fin", t: "ทำโมเดลใน Excel ว่าโปรเจกต์ 100 ล้านบาทคุ้มลงทุนไหม", d: { num: 2, risk: 1, tec: 0.5 } },
+    { id: "fin3", f: "fin", t: "ตัดสินใจว่าบริษัทควรกู้เงินหรือขายหุ้นเพื่อหาเงินมาขยายธุรกิจ", d: { risk: 1.5, num: 1 } },
+    { id: "mkt1", f: "mkt", t: "คิดแคมเปญเปิดตัวสินค้าใหม่ให้คนพูดถึงทั่วโซเชียล", d: { cre: 2, ppl: 1 } },
+    { id: "mkt2", f: "mkt", t: "สัมภาษณ์ลูกค้าเพื่อหาว่าทำไมเขาเลิกซื้อแบรนด์ของเรา", d: { ppl: 1.5, cre: 1 } },
+    { id: "mkt3", f: "mkt", t: "ดูตัวเลขยอดขายกับค่าโฆษณาว่าแคมเปญไหนคุ้มเงินที่สุด", d: { num: 1, cre: 1, tec: 0.5 } },
+    { id: "mgt1", f: "mgt", t: "สัมภาษณ์และเลือกคนที่ใช่เข้าทีม", d: { ppl: 2 } },
+    { id: "mgt2", f: "mgt", t: "ไกล่เกลี่ยเวลาคนในทีมขัดแย้งกัน แล้วพาทีมกลับมาทำงานต่อ", d: { ppl: 2, ent: 0.5 } },
+    { id: "mgt3", f: "mgt", t: "เริ่มธุรกิจของตัวเองจากศูนย์ และหาลูกค้ารายแรกเอง", d: { ent: 2, risk: 0.5 } },
+    { id: "ops1", f: "ops", t: "หาวิธีลดเวลารอคิวของลูกค้าจาก 20 นาทีให้เหลือ 5 นาที", d: { ops: 2, num: 0.5 } },
+    { id: "ops2", f: "ops", t: "วางแผนสต็อกสินค้าไม่ให้ของขาดและไม่ให้ล้นโกดัง", d: { ops: 2, num: 1 } },
+    { id: "ops3", f: "ops", t: "คุมโปรเจกต์ให้เสร็จทันกำหนดและไม่เกินงบ", d: { ops: 1.5, prec: 1 } },
+    { id: "ib1", f: "ib", t: "ประสานงานกับซัพพลายเออร์ต่างประเทศเพื่อนำเข้าสินค้า", d: { glb: 2, ppl: 1 } },
+    { id: "ib2", f: "ib", t: "วางเส้นทางขนส่งสินค้าข้ามประเทศให้เร็วและถูกที่สุด", d: { glb: 1, ops: 1.5 } },
+    { id: "ib3", f: "ib", t: "ศึกษาตลาดเวียดนามหรืออินโดนีเซียก่อนพาแบรนด์ไทยไปขาย", d: { glb: 2, cre: 0.5 } },
+    { id: "mis1", f: "mis", t: "เขียน SQL หรือ Python ดึงข้อมูลลูกค้ามาหาเทรนด์", d: { tec: 2, num: 1 } },
+    { id: "mis2", f: "mis", t: "ทำแดชบอร์ดให้ผู้บริหารเห็นยอดขายแบบเรียลไทม์", d: { tec: 2, num: 0.5 } },
+    { id: "mis3", f: "mis", t: "แปลความต้องการของฝ่ายขายให้ทีมโปรแกรมเมอร์สร้างระบบใหม่", d: { tec: 1, ppl: 1, ops: 1 } },
+    { id: "re1", f: "re", t: "ลงพื้นที่สำรวจทำเลก่อนซื้อที่ดินมาทำคอนโด", d: { place: 2, ppl: 0.5 } },
+    { id: "re2", f: "re", t: "ประเมินว่าบ้านหรือที่ดินแปลงหนึ่งควรมีมูลค่าเท่าไร", d: { place: 2, num: 1 } },
+    { id: "re3", f: "re", t: "คำนวณว่าซื้ออาคารมาปล่อยเช่าแล้วกี่ปีถึงคืนทุน", d: { place: 1, num: 1.5, risk: 1 } },
+    { id: "gm1", f: "gm", t: "วางกลยุทธ์ภาพรวมว่าบริษัทควรบุกตลาดไหนต่อ", d: { ent: 1.5, glb: 0.5, num: 0.5 } },
+    { id: "gm2", f: "gm", t: "ใช้ Design thinking กับ AI สร้างบริการใหม่ แล้วทดลองกับผู้ใช้จริง", d: { cre: 1.5, tec: 1, ent: 1 } },
+    { id: "gm3", f: "gm", t: "หมุนไปทำงานหลายแผนกเพื่อเข้าใจธุรกิจทั้งระบบ", d: { ent: 1, ppl: 1, ops: 0.5 } }
+  ],
+  scale: ["ไม่เอาเลย", "ไม่ค่อย", "เฉยๆ", "น่าสนใจ", "อยากทำมาก"],
+
   /* ค่าเรียน: ตัวเลขทุกตัวมาจากประกาศหรือเอกสารทางการของ มธ./คณะ (ดู src ของแต่ละหลักสูตร)
      ค่าเรียนเปลี่ยนตามปีที่เข้าเรียน ให้ระบุรุ่นที่ใช้ไว้ใน feeFor เสมอ */
   programs: [
@@ -25,41 +70,50 @@ window.TBS = {
       fee: "18,000 บาท/เทอม แบบเหมาจ่าย (ประกาศ มธ. 15 ต.ค. 2568 ใช้กับคนที่ขึ้นทะเบียนปีการศึกษา 2569) · รุ่น 2568 จ่าย 14,800 บาท · ภาคฤดูร้อน 1,990 หรือ 4,590 บาท ตามหน่วยกิต",
       feeLevel: "low", verify: "ok", seats: "แผนรับ 194 คน/ปี",
       note: "หลักสูตรหลักสายบัญชี เรียน 135 หน่วยกิตที่รังสิต จบแล้วไปสาย CPA ได้ตรงที่สุด (กฎหมายวิชาชีพบัญชีกำหนดให้ผู้ทำบัญชีต้องจบบัญชีบัณฑิต)",
+      admit: [["งานรับเข้า มธ. (TCAS)", "https://tuadmissions.in.th/"], ["TBS: หลักสูตรภาษาไทย", "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"]],
       src: [["ประกาศ มธ. อัตราค่าธรรมเนียม ป.ตรี ปีการศึกษา 2569", "https://drive.google.com/open?id=1IUjivsOVBxKWhB99joEjHoh8JOoqVoaw"], ["หลักสูตรบัญชีบัณฑิต ปรับปรุง 2566 (PDF)", "http://www.tbs.tu.ac.th/wp-content/uploads/2023/09/%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B5%E0%B8%9A%E0%B8%B1%E0%B8%93%E0%B8%91%E0%B8%B4%E0%B8%95-%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2-66.pdf"]] },
     { id: "bba-th", name: "บริหารธุรกิจบัณฑิต (บธ.บ.)", en: "Bachelor of Business Administration", lang: "th", campus: "rs", years: 4, credits: 135,
       feeTerm: "18,000 บาท/เทอม", feeTotal: "ราว 144,000 บาท (8 เทอม)", feeFor: "นักศึกษาที่ขึ้นทะเบียนปีการศึกษา 2569",
       fee: "18,000 บาท/เทอม แบบเหมาจ่าย (ประกาศ มธ. ใช้กับคนที่ขึ้นทะเบียนปีการศึกษา 2569) · รุ่น 2568 จ่าย 14,800 บาท",
       feeLevel: "low", verify: "ok", seats: "แผนรับ 282 คน/ปี",
       note: "เรียนพื้นฐานธุรกิจก่อน แล้วเลือก 1 ใน 7 วิชาเอก (เกณฑ์และช่วงเวลาตามประกาศคณะ) เรียนเอกคู่ได้ทั้งเอกใน บธ.บ. และเอกบัญชี ถ้าเรียนครบอย่างน้อย 150 หน่วยกิต",
+      admit: [["งานรับเข้า มธ. (TCAS)", "https://tuadmissions.in.th/"], ["TBS: หลักสูตรภาษาไทย", "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"]],
       src: [["ประกาศ มธ. อัตราค่าธรรมเนียม ป.ตรี ปีการศึกษา 2569", "https://drive.google.com/open?id=1IUjivsOVBxKWhB99joEjHoh8JOoqVoaw"], ["TBS: ปริญญาตรี หลักสูตรภาษาไทย (รายชื่อ 7 เอก)", "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"], ["หลักสูตร บธ.บ. ปรับปรุง 2566 (PDF)", "http://www.tbs.tu.ac.th/wp-content/uploads/2023/09/%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%98%E0%B8%B8%E0%B8%A3%E0%B8%81%E0%B8%B4%E0%B8%88%E0%B8%9A%E0%B8%B1%E0%B8%93%E0%B8%91%E0%B8%B4%E0%B8%95-%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2-66.pdf"]] },
     { id: "ibmp-acc", name: "หลักสูตรควบ บช.บ. (การบัญชีธุรกิจแบบบูรณาการ) + วท.ม.", en: "IBMP – Integrated Business Accounting (Bachelor + Master)", lang: "th", campus: "tp", years: 5, credits: 120, master: true,
       feeTerm: "18,000 บาท/เทอม (ช่วง ป.ตรี)", feeTotal: "ป.ตรี ราว 126,000 บาท (7 เทอม) + ค่าเรียนช่วงโท", feeFor: "ช่วง ป.ตรี ของรุ่นที่ขึ้นทะเบียนปีการศึกษา 2569",
       fee: "ช่วง ป.ตรี (ราว 3.5 ปี) จ่ายอัตราเหมาจ่ายของคณะ 18,000 บาท/เทอม (รุ่น 2569) · ช่วงปริญญาโท (ราว 1.5 ปี) เอกสารหลักสูตร 2566 ระบุ 19,200 บาท/เทอม ตามระเบียบบัณฑิตศึกษา ให้เช็กอัตราปีที่เข้าเรียนโทอีกครั้ง",
       feeLevel: "low", verify: "ok", seats: "แผนรับ 60 คน/ปี",
       note: "เรียนที่ท่าพระจันทร์ตลอด 5 ปี ป.ตรีราว 3.5 ปี ปิดท้ายด้วยฝึกงานและโครงการนวัตกรรมธุรกิจ แล้วต่อโทราว 1.5 ปี ช่วงโทมี 2 สาขา: การบัญชีและการบริหารการเงิน หรือ การบริหารการตลาด",
+      admit: [["งานรับเข้า มธ. (TCAS)", "https://tuadmissions.in.th/"], ["TBS: หลักสูตรควบตรี-โท (IBMP)", "https://tbs.tu.ac.th/ibmp/"]],
       src: [["TBS: หลักสูตรควบตรี-โท (IBMP)", "https://tbs.tu.ac.th/ibmp/"], ["หลักสูตรควบ บช.บ. ปรับปรุง 2566 (PDF)", "http://www.tbs.tu.ac.th/wp-content/uploads/2024/06/240611-%E0%B8%9A%E0%B8%8A.%E0%B8%9A.-%E0%B8%84%E0%B8%A7%E0%B8%9A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B5%E0%B8%98%E0%B8%B8%E0%B8%A3%E0%B8%81%E0%B8%B4%E0%B8%88%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3-66-final.pdf"], ["หลักสูตรควบ วท.ม. การบัญชีและการบริหารการเงิน 2566 (PDF)", "http://www.tbs.tu.ac.th/wp-content/uploads/2023/09/Grad-AC-FN-66.pdf"], ["ประกาศ มธ. อัตราค่าธรรมเนียม ป.ตรี ปีการศึกษา 2569", "https://drive.google.com/open?id=1IUjivsOVBxKWhB99joEjHoh8JOoqVoaw"]] },
     { id: "ibmp-mgt", name: "หลักสูตรควบ บธ.บ. (การจัดการธุรกิจแบบบูรณาการ) + วท.ม.", en: "IBMP – Integrative Business Management (Bachelor + Master)", lang: "th", campus: "tp", years: 5, credits: 120, master: true,
       feeTerm: "18,000 บาท/เทอม (ช่วง ป.ตรี)", feeTotal: "ป.ตรี ราว 126,000 บาท (7 เทอม) + ค่าเรียนช่วงโท", feeFor: "ช่วง ป.ตรี ของรุ่นที่ขึ้นทะเบียนปีการศึกษา 2569",
       fee: "ช่วง ป.ตรี จ่ายอัตราเหมาจ่ายของคณะ 18,000 บาท/เทอม (รุ่น 2569) · ช่วงปริญญาโท เอกสารหลักสูตร 2566 ระบุ 19,200 บาท/เทอม ให้เช็กอัตราปีที่เข้าเรียนโทอีกครั้ง",
       feeLevel: "low", verify: "ok", seats: "แผนรับ 60 คน/ปี",
       note: "เรียนที่ท่าพระจันทร์ตลอด 5 ปี ป.ตรีเป็นสายบริหารแบบกว้าง ไม่มีวิชาเอก แล้วต่อโทได้ 2 สาขา: การบัญชีและการบริหารการเงิน หรือ การบริหารการตลาด",
+      admit: [["งานรับเข้า มธ. (TCAS)", "https://tuadmissions.in.th/"], ["TBS: หลักสูตรควบตรี-โท (IBMP)", "https://tbs.tu.ac.th/ibmp/"]],
       src: [["TBS: หลักสูตรควบตรี-โท (IBMP)", "https://tbs.tu.ac.th/ibmp/"], ["หลักสูตรควบ บธ.บ. ปรับปรุง 2566 (PDF)", "http://www.tbs.tu.ac.th/wp-content/uploads/2024/06/240611-%E0%B8%9A%E0%B8%98.%E0%B8%9A.-%E0%B8%84%E0%B8%A7%E0%B8%9A%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%98%E0%B8%B8%E0%B8%A3%E0%B8%81%E0%B8%B4%E0%B8%88%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3-66-final.pdf"], ["หลักสูตรควบ วท.ม. การบริหารการตลาด 2566 (PDF)", "http://www.tbs.tu.ac.th/wp-content/uploads/2023/09/Grad-MK-66.pdf"]] },
     { id: "bba-intl", name: "BBA International Program", en: "Bachelor of Business Administration (International Program)", lang: "en", campus: "tp", years: 4,
       feeTerm: "125,000 บาท/เทอม", feeTotal: "ราว 1,000,000 บาท (4 ปี)", feeFor: "รุ่นรับเข้า 2027 (Inter Portfolio)",
       fee: "คนไทย 125,000 บาท/เทอม · ภาคฤดูร้อน 38,700 บาท · ทั้งหลักสูตรราว 1,000,000 บาท (ไม่ใช่สัญชาติไทย 134,600 บาท/เทอม รวมราว 1,076,800 บาท) ตาม BBA Fact Sheet Admissions 2027 · รุ่น 2026 จ่าย 120,000 บาท/เทอม",
       feeLevel: "high", verify: "ok", seats: "รับราว 160 คน/ปี",
       note: "เรียนภาษาอังกฤษล้วนที่ท่าพระจันทร์ เลือกเอกได้ 3 ทาง (Accounting, Finance, Marketing) แบบเอกเดียว เอก+โท หรือเอกคู่ มีฝึกงานบังคับ แลกเปลี่ยนกับโรงเรียนธุรกิจกว่า 200 แห่ง และโครงการ 3+1 กับ Singapore Management University",
+      admit: [["BBA – Admissions", "https://bba.tbs.tu.ac.th/admissions.php"], ["BBA Fact Sheet Admissions 2027 (PDF)", "https://bba.tbs.tu.ac.th/upload/Factsheet.pdf"]],
       src: [["BBA Fact Sheet Admissions 2027 (PDF)", "https://bba.tbs.tu.ac.th/upload/Factsheet.pdf"], ["ประกาศรับสมัคร BBA ปีการศึกษา 2569 (PDF)", "https://bba.tbs.tu.ac.th/upload/BBAAdmissions2026.pdf"], ["BBA – About", "https://bba.tbs.tu.ac.th/about.php"]] },
     { id: "bbm-intl", name: "BBM International Program", en: "Bachelor of Business Management (BBM), International Program", lang: "en", campus: "rs", years: 3.5, credits: 120,
       feeTerm: "139,300 บาท/เทอม", feeTotal: "ราว 975,100 บาท (7 เทอม)", feeFor: "รหัสนักศึกษา 70 (เข้าเรียนปี 2570 / 2027)",
       fee: "คนไทย 139,300 บาท/เทอม รวมราว 975,100 บาท (7 เทอม) · ไม่ใช่สัญชาติไทย 211,800 บาท/เทอม รวมราว 1,482,600 บาท ตามหน้า Curriculum & Fees ของ BBM (ใช้กับรหัส 70)",
       feeLevel: "high", verify: "ok", isNew: true, seats: "รับ 80 คน (รอบ 2027)",
       note: "3.5 ปีที่รังสิต 120 หน่วยกิต เน้น Project-based learning, Data Analytics & AI in Business และฝึกงานกับบริษัทชั้นนำ 4 เดือน ไม่มีวิชาเอก รับรอบ 2027 รวม 80 คน (Inter Portfolio 1: 60, Inter Portfolio 2: 20)",
+      admit: [["BBM – Admissions 2027", "https://bbm.tbs.tu.ac.th/admissions"]],
       src: [["BBM – Curriculum & Fees", "https://bbm.tbs.tu.ac.th/curriculum/curriculumfees"], ["BBM – Admissions 2027", "https://bbm.tbs.tu.ac.th/admissions"], ["BBM Thammasat (official)", "https://bbm.tbs.tu.ac.th/"]] }
   ],
 
   tracks: [
     { id: "acc-th", prog: "acc-th", name: "การบัญชี", en: "Accounting",
+      fw: { acc: 1 }, certs: ["CPA ผู้สอบบัญชีรับอนุญาต (สภาวิชาชีพบัญชี)", "TA ผู้สอบบัญชีภาษีอากร (กรมสรรพากร)", "CIA ผู้ตรวจสอบภายใน (IIA)"],
+      path: "Audit associate → Senior → Manager → Partner หรือย้ายไปเป็น Financial controller แล้วต่อสาย CFO",
+      ask: ["ปี 3-4 งานหนักแค่ไหน แล้วคนสอบ CPA ระหว่างทำงานจัดเวลายังไง", "ถ้าไม่อยากทำ audit คนจบบัญชีไปทางไหนกันบ้าง"],
       w: { num: 2, prec: 3, tec: 1, ppl: 0.5 }, spec: true,
       tag: "ภาษาธุรกิจ: อ่านงบให้ออก ตรวจให้เป๊ะ และรู้ว่าเงินจริงๆ ไปอยู่ไหน",
       study: ["การบัญชีขั้นต้น-กลาง-สูง", "การสอบบัญชีและการควบคุมภายใน", "ภาษีอากร", "การบัญชีต้นทุนและบัญชีบริหาร", "ระบบสารสนเทศทางบัญชี", "กฎหมายธุรกิจ"],
@@ -70,6 +124,9 @@ window.TBS = {
       tryIt: "โหลดงบการเงินบริษัทจดทะเบียน 1 บริษัทจากเว็บ SET แล้วลองตอบว่ากำไรมาจากไหน ถ้าทำแล้วสนุก ถือเป็นสัญญาณดี" },
 
     { id: "fin-th", prog: "bba-th", name: "การเงิน", en: "Finance",
+      fw: { fin: 1 }, certs: ["IC License ผู้แนะนำการลงทุน (ก.ล.ต.)", "CFA (CFA Institute)", "FRM (GARP)"],
+      path: "Analyst → Associate → VP ในสายวาณิชธนกิจ หรือ Analyst → Portfolio manager ในสายบริหารเงินลงทุน",
+      ask: ["ต้องเตรียมอะไรถึงได้ฝึกงานสายลงทุนหรือ IB", "เพื่อนที่จบเอกการเงินไปทำงานอะไรกันจริงๆ"],
       w: { num: 3, risk: 3, tec: 1, prec: 1, glb: 0.5 }, later: true,
       tag: "ตัดสินใจเรื่องเงินก้อนใหญ่: ลงทุนอะไร ระดมทุนยังไง และรับความเสี่ยงได้แค่ไหน",
       study: ["การเงินธุรกิจ", "การลงทุนและการวิเคราะห์หลักทรัพย์", "ตราสารอนุพันธ์", "การเงินระหว่างประเทศ", "Financial modeling", "การบริหารความเสี่ยง"],
@@ -80,6 +137,9 @@ window.TBS = {
       tryIt: "จำลองพอร์ต 100,000 บาทในแอปจำลองการลงทุน 1 เดือน และจดเหตุผลทุกครั้งที่ซื้อหรือขาย" },
 
     { id: "mkt-th", prog: "bba-th", name: "การตลาด", en: "Marketing",
+      fw: { mkt: 1 }, certs: ["Google Ads Certification (Google Skillshop)", "Meta Certified Digital Marketing Associate", "HubSpot Inbound Marketing Certification"],
+      path: "Marketing executive → Brand manager → Marketing director หรือ Digital marketer → Growth lead",
+      ask: ["งานในเอกนี้ใช้ตัวเลขและข้อมูลมากแค่ไหน", "บริษัทดูพอร์ตงานแบบไหนตอนรับฝึกงาน"],
       w: { cre: 3, ppl: 2, tec: 1, num: 1 }, later: true,
       tag: "เข้าใจว่าคนตัดสินใจซื้อเพราะอะไร แล้วออกแบบแบรนด์กับแคมเปญให้ได้ผลจริง",
       study: ["พฤติกรรมผู้บริโภค", "การวิจัยการตลาด", "การจัดการแบรนด์", "Digital marketing", "การตลาดเชิงข้อมูล", "การสื่อสารการตลาดแบบบูรณาการ"],
@@ -90,6 +150,9 @@ window.TBS = {
       tryIt: "ทำแคมเปญเล็กๆ ให้ร้านแถวบ้านหรือของที่คุณขายเอง แล้ววัดยอดก่อนและหลังทำ" },
 
     { id: "mgt-th", prog: "bba-th", name: "การบริหารองค์การ การประกอบการ และทรัพยากรมนุษย์", en: "Management, Entrepreneurship & HR",
+      fw: { mgt: 1 }, certs: ["SHRM-CP (Society for Human Resource Management)", "PMP (PMI) เมื่อมีประสบการณ์บริหารโครงการแล้ว"],
+      path: "HR officer หรือ Management trainee → HR business partner → HR director หรือออกไปสร้างธุรกิจของตัวเอง",
+      ask: ["จบแล้วเรซูเม่ดูกว้างไหม ควรเสริมทักษะอะไร", "วิชาไหนได้ใช้จริงที่สุดตอนทำงาน"],
       w: { ppl: 3, ent: 3, cre: 1, ops: 0.5 }, later: true,
       tag: "ทำให้คนทำงานด้วยกันได้ดีที่สุด ทั้งในบริษัทใหญ่และธุรกิจที่คุณสร้างเอง",
       study: ["พฤติกรรมองค์การ", "การจัดการทรัพยากรมนุษย์", "ภาวะผู้นำ", "การเป็นผู้ประกอบการ", "การจัดการการเปลี่ยนแปลง", "การจัดการเชิงกลยุทธ์"],
@@ -100,6 +163,9 @@ window.TBS = {
       tryIt: "จัดโปรเจกต์หรืออีเวนต์ที่มีคนร่วม 10 คนขึ้นไป แล้วสังเกตตัวเองว่าสนุกกับการจัดการคนหรือเหนื่อย" },
 
     { id: "ops-th", prog: "bba-th", name: "บริหารการปฏิบัติการ", en: "Operations Management",
+      fw: { ops: 1 }, certs: ["CPIM หรือ CSCP (ASCM ชื่อเดิม APICS)", "Lean Six Sigma Green Belt", "PMP (PMI) เมื่อมีประสบการณ์แล้ว"],
+      path: "Supply chain analyst → Planning manager → Head of operations หรือ COO",
+      ask: ["ต้องใช้โปรแกรมหรือเขียนโค้ดแค่ไหน", "ฝึกงานที่ไหนได้ประสบการณ์ดีที่สุด"],
       w: { ops: 3, num: 2, prec: 1, tec: 1 }, later: true,
       tag: "ทำให้ระบบเร็วขึ้น ถูกลง และพลาดน้อยลง ตั้งแต่โรงงานไปจนถึงแอปส่งอาหาร",
       study: ["การจัดการการผลิตและบริการ", "การจัดการโซ่อุปทาน", "การจัดการคุณภาพ (Lean / Six Sigma)", "การพยากรณ์", "การวิเคราะห์เชิงปริมาณ", "การจัดการโครงการ"],
@@ -110,16 +176,22 @@ window.TBS = {
       tryIt: "จับเวลาและวาดขั้นตอนร้านอาหารโปรดตอนคนแน่น แล้วเสนอวิธีลดเวลารอให้ได้ 1 ข้อ" },
 
     { id: "ib-th", prog: "bba-th", name: "บริหารธุรกิจระหว่างประเทศ โลจิสติกส์และการขนส่ง", en: "International Business, Logistics & Transport",
+      fw: { ib: 1, ops: 0.3 }, certs: ["CSCP (ASCM)", "FIATA Diploma ด้าน Freight forwarding", "บัตรผู้ผ่านพิธีการศุลกากร (กรมศุลกากร)"],
+      path: "Import-export officer → Logistics manager → Regional supply chain lead",
+      ask: ["งานเอกสารและขั้นตอนเยอะแค่ไหน", "ต้องใช้ภาษาที่สามไหม ถึงจะได้งานดี"],
       w: { glb: 3, ops: 2, ppl: 1, num: 0.5 }, later: true,
       tag: "พาสินค้าและธุรกิจข้ามพรมแดน ทั้งเรื่องการค้า การขนส่ง และวัฒนธรรมของแต่ละประเทศ",
       study: ["การค้าระหว่างประเทศ", "การจัดการโลจิสติกส์", "การขนส่งและพิธีการศุลกากร", "การจัดการธุรกิจข้ามชาติ", "โซ่อุปทานระดับโลก"],
       fit: ["สนใจต่างประเทศ", "ชอบงานที่เชื่อมคนหลายฝ่าย"],
       notFit: ["ไม่ชอบงานเอกสารและขั้นตอน"],
       careers: ["Import / Export", "Freight forwarder", "Global sourcing", "Logistics planner", "Business development ต่างประเทศ"],
-      truth: "แหล่งข้อมูลยังขัดกัน: เอกนี้อาจถูกปรับหรือย้ายไปอยู่ในหลักสูตรอื่นแล้ว ต้องเช็กกับหลักสูตรปรับปรุงล่าสุดก่อนตัดสินใจ",
+      truth: "งานสายนี้ผูกกับการค้าโลก ค่าเงิน และค่าขนส่ง พอเศรษฐกิจผันผวนงานจะหนักทันที และหลายตำแหน่งเริ่มจากงานเอกสารกับการประสานงานก่อนได้วางกลยุทธ์",
       tryIt: "เลือกของ 1 ชิ้นที่สั่งจากต่างประเทศ แล้วไล่ดูว่าผ่านมือใครบ้างกว่าจะมาถึงบ้านคุณ" },
 
     { id: "mis-th", prog: "bba-th", name: "ระบบสารสนเทศเพื่อการจัดการ (MIS)", en: "Management Information Systems",
+      fw: { mis: 1 }, certs: ["Microsoft PL-300 Power BI Data Analyst", "Google Data Analytics Certificate", "CISA (ISACA) สำหรับสายตรวจสอบระบบ"],
+      path: "Business หรือ Data analyst → Product manager หรือ Analytics lead → ผู้บริหารสายดิจิทัล",
+      ask: ["ต้องเขียนโปรแกรมเองมากแค่ไหน", "ตอนสมัครงานแข่งกับคนจบวิศวะคอมยังไง"],
       w: { tec: 3, ops: 1, num: 1, prec: 1 }, later: true,
       tag: "เป็นสะพานระหว่างคนทำธุรกิจกับคนทำเทค โดยใช้ข้อมูลและระบบมาแก้ปัญหาจริง",
       study: ["ระบบฐานข้อมูล", "การวิเคราะห์และออกแบบระบบ", "Business analytics", "การเขียนโปรแกรมเพื่อธุรกิจ", "ระบบ ERP", "Digital transformation"],
@@ -130,6 +202,9 @@ window.TBS = {
       tryIt: "เรียน SQL หรือ Python พื้นฐานฟรี 1 สัปดาห์ แล้วลองวิเคราะห์ข้อมูลจริง 1 ชุด" },
 
     { id: "re-th", prog: "bba-th", name: "ธุรกิจอสังหาริมทรัพย์", en: "Real Estate Business",
+      fw: { re: 1, fin: 0.3 }, certs: ["ผู้ประเมินหลัก (ในบริษัทประเมินที่ ก.ล.ต. ให้ความเห็นชอบ)", "MRICS (Royal Institution of Chartered Surveyors)"],
+      path: "Analyst ฝ่ายพัฒนาโครงการ → Project หรือ Asset manager → ผู้บริหารโครงการ หรือเป็นนักพัฒนาเอง",
+      ask: ["ต้องมีทุนหรือคอนเนกชันก่อนไหม", "ช่วงเศรษฐกิจไม่ดี งานสายนี้เป็นยังไง"],
       w: { place: 3, risk: 2, num: 2, ppl: 1, ent: 1 }, later: true,
       tag: "ดูทำเลให้ขาด ประเมินมูลค่าให้แม่น และพัฒนาโครงการที่ทั้งขายได้และคุ้มทุน",
       study: ["การประเมินมูลค่าทรัพย์สิน", "การพัฒนาโครงการ", "การเงินอสังหาริมทรัพย์", "กฎหมายที่ดิน", "การบริหารทรัพย์สิน", "การวิเคราะห์ทำเล"],
@@ -140,6 +215,9 @@ window.TBS = {
       tryIt: "เลือกคอนโด 3 โครงการแถวบ้าน แล้วเทียบราคาต่อตารางเมตร ค่าเช่า และผลตอบแทน (yield)" },
 
     { id: "ibmp-acc", prog: "ibmp-acc", name: "การบัญชีธุรกิจแบบบูรณาการ (ควบตรี-โท)", en: "Integrated Accounting (IBMP)",
+      fw: { acc: 1, gm: 0.3 }, certs: ["CPA ผู้สอบบัญชีรับอนุญาต (สภาวิชาชีพบัญชี)", "TA ผู้สอบบัญชีภาษีอากร (กรมสรรพากร)", "ปริญญาโทในหลักสูตร (บัญชีและการบริหารการเงิน หรือ การบริหารการตลาด)"],
+      path: "Audit associate หรือ Financial analyst → Manager เร็วขึ้นด้วยวุฒิโท → Financial controller หรือ CFO",
+      ask: ["เรียน 5 ปีที่ท่าพระจันทร์ ชีวิตจริงเป็นยังไง", "ถ้าอยากหยุดหลังจบตรีทำได้ไหม เงื่อนไขคืออะไร"],
       w: { num: 2, prec: 3, tec: 1, ppl: 1, ent: 0.5 }, spec: true,
       tag: "สายบัญชีแบบเต็มที่ เรียน 5 ปีได้ทั้งตรีและโท เรียนกลุ่มเล็กที่ท่าพระจันทร์",
       study: ["บัญชีและการสอบบัญชีครบชุด", "การบริหารธุรกิจเชิงบูรณาการ", "ฝึกงานและโครงการนวัตกรรมธุรกิจ (ปิดท้าย ป.ตรี)", "ต่อโท: การบัญชีและการบริหารการเงิน หรือ การบริหารการตลาด"],
@@ -150,6 +228,9 @@ window.TBS = {
       tryIt: "ลองทำภารกิจอ่านงบเหมือนสายบัญชี แล้วนัดคุยกับรุ่นพี่ IBMP ตรงๆ ว่าเรียน 5 ปีคุ้มไหม" },
 
     { id: "ibmp-mgt", prog: "ibmp-mgt", name: "การจัดการธุรกิจแบบบูรณาการ (ควบตรี-โท)", en: "Integrated Business Management (IBMP)",
+      fw: { gm: 1, mgt: 0.4, mkt: 0.3, fin: 0.3 }, certs: ["ปริญญาโทในหลักสูตร (บัญชีและการบริหารการเงิน หรือ การบริหารการตลาด)", "สายการเงิน: CFA", "สายการตลาด: Google Ads หรือ Meta Certified"],
+      path: "Management trainee → ผู้จัดการฝ่าย → ผู้บริหารที่ดูแลหลายฟังก์ชัน หรือสืบทอดธุรกิจครอบครัว",
+      ask: ["ไม่มีเอกตอนตรี แล้วจุดขายตอนสมัครงานคืออะไร", "เลือกสาขาโทตอนไหน และเลือกจากอะไร"],
       w: { ent: 2, ppl: 2, num: 1, cre: 1, glb: 1, ops: 1 }, gen: true,
       tag: "มองธุรกิจครบทุกฟังก์ชัน แล้วต่อยอดเป็นปริญญาโทในหลักสูตรเดียว",
       study: ["พื้นฐานธุรกิจทุกฟังก์ชันแบบบูรณาการ", "กลยุทธ์และการจัดการ", "ฝึกงานและโครงการนวัตกรรมธุรกิจ (ปิดท้าย ป.ตรี)", "ต่อโท: การบัญชีและการบริหารการเงิน หรือ การบริหารการตลาด"],
@@ -160,6 +241,9 @@ window.TBS = {
       tryIt: "ลองวาง business plan หน้าเดียวให้ธุรกิจในฝัน แล้วดูว่าส่วนไหนที่คุณอยากลงลึกที่สุด" },
 
     { id: "bba-acc", prog: "bba-intl", name: "Accounting (BBA Intl)", en: "Accounting concentration",
+      fw: { acc: 1 }, certs: ["CPA ไทย (สภาวิชาชีพบัญชี)", "ACCA (Association of Chartered Certified Accountants)", "CIA (IIA)"],
+      path: "Big4 audit associate → Senior → Manager หรือ Financial reporting ในบริษัทข้ามชาติ",
+      ask: ["ค่าใช้จ่ายจริงต่อปีรวมทุกอย่างเท่าไร", "ได้ไปแลกเปลี่ยนจริงกี่คน และต้องแข่งกันยังไง"],
       w: { num: 2, prec: 3, tec: 1, glb: 1 },
       tag: "สายบัญชีภาษาอังกฤษล้วน มีโอกาสแลกเปลี่ยนต่างประเทศ",
       study: ["Intermediate & Advanced Accounting", "Cost Accounting & Cost Management", "Auditing", "Tax Accounting", "Accounting Information Systems", "Data Analytics in Accounting"],
@@ -170,6 +254,9 @@ window.TBS = {
       tryIt: "อ่านรายงานประจำปี (annual report) ภาษาอังกฤษของบริษัทไทยสัก 1 เล่ม" },
 
     { id: "bba-fin", prog: "bba-intl", name: "Finance (BBA Intl)", en: "Finance concentration",
+      fw: { fin: 1 }, certs: ["CFA (CFA Institute)", "FRM (GARP)", "IC License ผู้แนะนำการลงทุน (ก.ล.ต.)"],
+      path: "Analyst ที่ Investment bank หรือ Consulting → Associate → VP หรือ Corporate finance ในบริษัทข้ามชาติ",
+      ask: ["ต้องเตรียมอะไรตั้งแต่ปี 1 ถึงได้ฝึกงาน IB", "case competition ช่วยตอนสมัครงานจริงแค่ไหน"],
       w: { num: 3, risk: 3, tec: 1, glb: 1.5 },
       tag: "การเงินแบบสากล สายที่คนส่วนใหญ่ใช้เป็นทางไป Investment banking และ Consulting",
       study: ["Financial Management", "Investments", "International Finance", "Financial Institutions Management", "Financial Risk Analysis and Management", "Finance for Sustainability"],
@@ -180,6 +267,9 @@ window.TBS = {
       tryIt: "ลองทำ DCF valuation ง่ายๆ ของบริษัทที่คุณชอบด้วย Google Sheets" },
 
     { id: "bba-mkt", prog: "bba-intl", name: "Marketing (BBA Intl)", en: "Marketing concentration",
+      fw: { mkt: 1 }, certs: ["Google Ads Certification (Google Skillshop)", "Meta Certified Digital Marketing Associate", "HubSpot Inbound Marketing Certification"],
+      path: "Marketing associate → Brand manager → Regional marketing lead",
+      ask: ["คนจบ Marketing BBA ได้งานต่างจากภาคไทยยังไง", "ภาษาที่สามช่วยแค่ไหน"],
       w: { cre: 3, ppl: 2, tec: 1, num: 1, glb: 1.5 },
       tag: "การตลาดมุมมองโลก สำหรับคนที่อยากทำแบรนด์ระดับ regional",
       study: ["Consumer Behavior", "Customer Analytics and Management", "Strategic Brand Management", "Marketing Research for Decision Making", "Digital Marketing Strategy", "Marketing Management Capstone"],
@@ -190,6 +280,9 @@ window.TBS = {
       tryIt: "วิเคราะห์แคมเปญของแบรนด์ต่างชาติ 1 แคมเปญ ว่าทำไมถึงได้ผลในไทย" },
 
     { id: "bbm-intl", prog: "bbm-intl", name: "BBM (ไม่มีเอก)", en: "Business Management – generalist",
+      fw: { gm: 1, mis: 0.6, mkt: 0.3 }, certs: ["Google Data Analytics Certificate", "Microsoft PL-300 Power BI Data Analyst", "Google Project Management Certificate"],
+      path: "Business หรือ Data analyst, Product associate → Product manager → ผู้บริหารหรือผู้ก่อตั้งธุรกิจ",
+      ask: ["รุ่นแรกเจออะไรที่หลักสูตรยังปรับอยู่บ้าง", "ฝึกงาน 4 เดือนมีบริษัทไหนรับบ้าง"],
       w: { tec: 2, ent: 2, ppl: 2, cre: 1, num: 1, ops: 1 }, gen: true, isNew: true,
       tag: "นักบริหารยุค Data และ AI เรียนจากโปรเจกต์จริง จบ 3.5 ปี พร้อมฝึกงาน 4 เดือน",
       study: ["พื้นฐานธุรกิจ: บัญชี กฎหมาย ภาษี วางแผนธุรกิจ", "Programming และ Data Storytelling for Business", "Business Intelligence และ Data Analytics Capstone", "Design Thinking & Innovation", "Business Communication ภาษาจีน ญี่ปุ่น หรือเยอรมัน", "ฝึกงาน 4 เดือน + Innovative Business Project"],
@@ -200,7 +293,7 @@ window.TBS = {
       tryIt: "ทำโปรเจกต์ใช้ AI ช่วยแก้ปัญหาธุรกิจเล็กๆ 1 อย่างให้จบใน 2 สัปดาห์ แล้วดูว่าคุณสนุกกับมันไหม" }
   ],
 
-  /* ส่วนที่ 1: ข้อจำกัดชีวิตจริง (ไม่ใช่เกณฑ์รับสมัคร) */
+  /* ส่วน "ชีวิตจริง": ข้อจำกัดที่ปรับคะแนน (ไม่ใช่เกณฑ์รับสมัคร) */
   reality: [
     { id: "lang", q: "ถ้าต้องเรียนทุกวิชาเป็นภาษาอังกฤษ คุณรู้สึกยังไง", opts: [
       { v: "th", t: "ขอเรียนภาษาไทยดีกว่า" },
@@ -224,74 +317,52 @@ window.TBS = {
       { v: "no", t: "ยังไม่รู้เลย" }] }
   ],
 
-  /* ส่วนที่ 2: กิจกรรมที่ชอบ (0-4) */
-  interests: [
-    { id: "i1", q: "ไล่ดูงบการเงินว่าเงินของบริษัทไปอยู่ตรงไหน", d: { num: 1, prec: 2 } },
-    { id: "i2", q: "จดรายรับรายจ่ายของตัวเองให้เป๊ะทุกบาท", d: { prec: 2 } },
-    { id: "i3", q: "ตามข่าวหุ้น กองทุน คริปโต หรือเศรษฐกิจ", d: { risk: 2, num: 1 } },
-    { id: "i4", q: "คิดแคปชันหรือคอนเทนต์ที่ทำให้คนอยากซื้อ", d: { cre: 2, ppl: 1 } },
-    { id: "i5", q: "สังเกตว่าทำไมคนถึงเลือกแบรนด์หนึ่งมากกว่าอีกแบรนด์", d: { cre: 2, num: 0.5 } },
-    { id: "i6", q: "เป็นหัวหน้ากลุ่ม แบ่งงานและตามงานเพื่อน", d: { ppl: 2, ent: 1 } },
-    { id: "i7", q: "คิดไอเดียธุรกิจ หรือลองขายของออนไลน์", d: { ent: 2, cre: 1 } },
-    { id: "i8", q: "ทำ Excel / Google Sheets ที่มีสูตรเยอะๆ หรือเขียนโค้ด", d: { tec: 2, num: 1 } },
-    { id: "i9", q: "เล่นกับ AI tools หรือสร้างระบบให้งานทำเองอัตโนมัติ", d: { tec: 2, ops: 0.5 } },
-    { id: "i10", q: "หาวิธีทำงานให้เร็วขึ้นและตัดขั้นตอนที่ไม่จำเป็น", d: { ops: 2 } },
-    { id: "i11", q: "สงสัยว่าของที่สั่งจากต่างประเทศมาถึงมือเราได้ยังไง", d: { ops: 1, glb: 2 } },
-    { id: "i12", q: "ดูบ้าน คอนโด หรือวิเคราะห์ว่าทำเลไหนกำลังจะขึ้น", d: { place: 2, risk: 1 } },
-    { id: "i13", q: "คุยกับคนแปลกหน้า หรือเจรจาต่อรอง", d: { ppl: 2, ent: 1 } },
-    { id: "i14", q: "แก้โจทย์คณิตหรือโจทย์ตรรกะยากๆ", d: { num: 2 } },
-    { id: "i15", q: "ตามข่าวต่างประเทศ และอยากทำงานกับคนต่างชาติ", d: { glb: 2 } },
-    { id: "i16", q: "ช่วยเพื่อนเคลียร์ปัญหา หรือทำความเข้าใจว่าแต่ละคนต้องการอะไร", d: { ppl: 2 } },
-    { id: "i17", q: "ดูข้อมูลหรือกราฟแล้วหาเทรนด์ที่คนอื่นยังไม่เห็น", d: { tec: 1, num: 1.5 } },
-    { id: "i18", q: "สนใจการออกแบบพื้นที่ อาคาร หรือการพัฒนาเมือง", d: { place: 2, cre: 0.5 } }
-  ],
-  scale: ["ไม่ใช่เลย", "ไม่ค่อย", "เฉยๆ", "ชอบ", "ชอบมาก"],
 
-  /* ส่วนที่ 3: สถานการณ์จำลอง */
+  /* ส่วน "โจทย์": สถานการณ์จำลอง (d = มิติ, f = กลุ่มงานที่ตัวเลือกนั้นสะท้อน) */
   scenarios: [
     { id: "s1", q: "เพื่อนชวนเปิดร้านกาแฟ คุณอาสาทำส่วนไหน", opts: [
-      { t: "คำนวณต้นทุน ตั้งราคา และดูกำไร", d: { num: 2, prec: 1 } },
-      { t: "ทำแบรนด์ เมนู และ IG ของร้าน", d: { cre: 2, ppl: 1 } },
-      { t: "หาทำเลและต่อรองค่าเช่า", d: { place: 2, ppl: 1 } },
-      { t: "วางระบบหน้าร้าน สต็อก และ POS", d: { ops: 2, tec: 1 } }] },
+      { t: "คำนวณต้นทุน ตั้งราคา และดูกำไร", d: { num: 2, prec: 1 }, f: { acc: 0.5, fin: 0.5 } },
+      { t: "ทำแบรนด์ เมนู และ IG ของร้าน", d: { cre: 2, ppl: 1 }, f: { mkt: 1 } },
+      { t: "หาทำเลและต่อรองค่าเช่า", d: { place: 2, ppl: 1 }, f: { re: 1 } },
+      { t: "วางระบบหน้าร้าน สต็อก และ POS", d: { ops: 2, tec: 1 }, f: { ops: 0.5, mis: 0.5 } }] },
     { id: "s2", q: "ได้เงินก้อน 100,000 บาท คุณจะทำอะไร", opts: [
-      { t: "ศึกษาแล้วลงทุนหุ้นหรือกองทุน", d: { risk: 2, num: 1 } },
-      { t: "เก็บไว้ก่อน วางแผนการเงินให้รัดกุม", d: { prec: 2 } },
-      { t: "เอาไปเริ่มธุรกิจเล็กๆ", d: { ent: 2, risk: 0.5 } },
-      { t: "ลงเรียนทักษะเทคหรือภาษา", d: { tec: 1, glb: 1 } }] },
+      { t: "ศึกษาแล้วลงทุนหุ้นหรือกองทุน", d: { risk: 2, num: 1 }, f: { fin: 1 } },
+      { t: "เก็บไว้ก่อน วางแผนการเงินให้รัดกุม", d: { prec: 2 }, f: { acc: 1 } },
+      { t: "เอาไปเริ่มธุรกิจเล็กๆ", d: { ent: 2, risk: 0.5 }, f: { mgt: 1 } },
+      { t: "ลงเรียนทักษะเทคหรือภาษา", d: { tec: 1, glb: 1 }, f: { mis: 0.5, ib: 0.5 } }] },
     { id: "s3", q: "งานกลุ่ม 5 คน เหลือเวลา 2 วัน คุณจะ", opts: [
-      { t: "คุมทีม แบ่งงาน และตามงาน", d: { ppl: 2, ent: 1 } },
-      { t: "ตรวจความถูกต้องทุกบรรทัด", d: { prec: 2 } },
-      { t: "ทำสไลด์และพรีเซนต์ให้ปัง", d: { cre: 1.5, ppl: 1 } },
-      { t: "หาข้อมูลและตัวเลขมาสนับสนุน", d: { num: 1, tec: 1 } }] },
+      { t: "คุมทีม แบ่งงาน และตามงาน", d: { ppl: 2, ent: 1 }, f: { mgt: 1 } },
+      { t: "ตรวจความถูกต้องทุกบรรทัด", d: { prec: 2 }, f: { acc: 1 } },
+      { t: "ทำสไลด์และพรีเซนต์ให้ปัง", d: { cre: 1.5, ppl: 1 }, f: { mkt: 1 } },
+      { t: "หาข้อมูลและตัวเลขมาสนับสนุน", d: { num: 1, tec: 1 }, f: { mis: 0.5, fin: 0.5 } }] },
     { id: "s4", q: "อายุ 30 คุณอยากเป็นแบบไหนที่สุด", opts: [
-      { t: "ผู้เชี่ยวชาญที่ได้รับความเชื่อถือ เช่น ผู้สอบบัญชี", d: { prec: 2, num: 1 } },
-      { t: "คนที่ทำดีลใหญ่หรือบริหารพอร์ตลงทุน", d: { risk: 2, num: 1 } },
-      { t: "คนสร้างแบรนด์ที่คนจำได้", d: { cre: 2, ppl: 0.5 } },
-      { t: "เจ้าของธุรกิจหรือผู้บริหาร", d: { ent: 2, ppl: 1 } }] },
+      { t: "ผู้เชี่ยวชาญที่ได้รับความเชื่อถือ เช่น ผู้สอบบัญชี", d: { prec: 2, num: 1 }, f: { acc: 1 } },
+      { t: "คนที่ทำดีลใหญ่หรือบริหารพอร์ตลงทุน", d: { risk: 2, num: 1 }, f: { fin: 1 } },
+      { t: "คนสร้างแบรนด์ที่คนจำได้", d: { cre: 2, ppl: 0.5 }, f: { mkt: 1 } },
+      { t: "เจ้าของธุรกิจหรือผู้บริหาร", d: { ent: 2, ppl: 1 }, f: { mgt: 0.5, gm: 0.5 } }] },
     { id: "s5", q: "คลิปแบบไหนที่คุณดูเพลินที่สุด", opts: [
-      { t: "คดีโกงบัญชีระดับโลก", d: { prec: 1, num: 1 } },
-      { t: "รายการแข่งระดมทุนอย่าง Shark Tank", d: { ent: 2 } },
-      { t: "เบื้องหลังโฆษณาและแคมเปญดัง", d: { cre: 2 } },
-      { t: "เบื้องหลังโรงงานหรือคลังสินค้ายักษ์", d: { ops: 2, glb: 0.5 } }] },
+      { t: "คดีโกงบัญชีระดับโลก", d: { prec: 1, num: 1 }, f: { acc: 1 } },
+      { t: "รายการแข่งระดมทุนอย่าง Shark Tank", d: { ent: 2 }, f: { mgt: 0.5, gm: 0.5 } },
+      { t: "เบื้องหลังโฆษณาและแคมเปญดัง", d: { cre: 2 }, f: { mkt: 1 } },
+      { t: "เบื้องหลังโรงงานหรือคลังสินค้ายักษ์", d: { ops: 2, glb: 0.5 }, f: { ops: 0.5, ib: 0.5 } }] },
     { id: "s6", q: "บริษัทหนึ่งขาดทุนติดกัน คุณจะเริ่มแก้จากตรงไหน", opts: [
-      { t: "ไล่ดูงบหาว่าเงินรั่วตรงไหน", d: { num: 1, prec: 1.5 } },
-      { t: "คุยกับลูกค้าว่าทำไมถึงไม่ซื้อ", d: { cre: 1, ppl: 1.5 } },
-      { t: "ใช้ข้อมูลและ AI หาต้นเหตุ", d: { tec: 2, num: 0.5 } },
-      { t: "ปรับกระบวนการเพื่อลดต้นทุน", d: { ops: 2 } }] },
+      { t: "ไล่ดูงบหาว่าเงินรั่วตรงไหน", d: { num: 1, prec: 1.5 }, f: { acc: 1 } },
+      { t: "คุยกับลูกค้าว่าทำไมถึงไม่ซื้อ", d: { cre: 1, ppl: 1.5 }, f: { mkt: 1 } },
+      { t: "ใช้ข้อมูลและ AI หาต้นเหตุ", d: { tec: 2, num: 0.5 }, f: { mis: 1 } },
+      { t: "ปรับกระบวนการเพื่อลดต้นทุน", d: { ops: 2 }, f: { ops: 1 } }] },
     { id: "s7", q: "มีทุนให้ไปต่างประเทศ 1 เทอม", opts: [
-      { t: "ไปแน่นอน อยากทำงานข้ามชาติในอนาคต", d: { glb: 2 } },
-      { t: "ไป ถ้าวิชาที่นั่นช่วยงานในอนาคต", d: { glb: 1, prec: 0.5 } },
-      { t: "อยากไปฝึกงานในบริษัทมากกว่า", d: { ent: 1, ops: 1 } },
-      { t: "ไม่ไป ชอบใช้ชีวิตในไทยมากกว่า", d: {} }] },
+      { t: "ไปแน่นอน อยากทำงานข้ามชาติในอนาคต", d: { glb: 2 }, f: { ib: 1 } },
+      { t: "ไป ถ้าวิชาที่นั่นช่วยงานในอนาคต", d: { glb: 1, prec: 0.5 }, f: { ib: 0.5 } },
+      { t: "อยากไปฝึกงานในบริษัทมากกว่า", d: { ent: 1, ops: 1 }, f: { gm: 0.5, ops: 0.5 } },
+      { t: "ไม่ไป ชอบใช้ชีวิตในไทยมากกว่า", d: {}, f: {} }] },
     { id: "s8", q: "ในหนึ่งวันทำงาน คุณอยากใช้เวลาส่วนใหญ่กับอะไร", opts: [
-      { t: "ตัวเลขและสเปรดชีต", d: { num: 2 } },
-      { t: "ผู้คนและการประชุม", d: { ppl: 2 } },
-      { t: "ไอเดียและคอนเทนต์", d: { cre: 2 } },
-      { t: "ระบบ ซอฟต์แวร์ และข้อมูล", d: { tec: 2 } }] }
+      { t: "ตัวเลขและสเปรดชีต", d: { num: 2 }, f: { acc: 0.5, fin: 0.5 } },
+      { t: "ผู้คนและการประชุม", d: { ppl: 2 }, f: { mgt: 1 } },
+      { t: "ไอเดียและคอนเทนต์", d: { cre: 2 }, f: { mkt: 1 } },
+      { t: "ระบบ ซอฟต์แวร์ และข้อมูล", d: { tec: 2 }, f: { mis: 1 } }] }
   ],
 
-  /* ส่วนที่ 4: ทักษะที่มีตอนนี้ (0-4) น้ำหนักน้อยกว่าความชอบ */
+  /* ส่วน "ทักษะ" (0-4): น้ำหนัก 0.6 เท่าของความชอบ เพราะฝึกเพิ่มได้ */
   skills: [
     { id: "k1", q: "คณิตศาสตร์", d: { num: 1.5 } },
     { id: "k2", q: "ภาษาอังกฤษ", d: { glb: 1 }, eng: true },
@@ -302,7 +373,7 @@ window.TBS = {
   ],
   skillScale: ["อ่อน", "พอใช้", "กลางๆ", "ดี", "เก่งมาก"],
 
-  /* ส่วนที่ 5: คุณค่าที่ให้ความสำคัญ (เลือกไม่เกิน 3) */
+  /* ส่วน "คุณค่า" (เลือกไม่เกิน 3) */
   values: [
     { id: "money", t: "รายได้สูง", tracks: ["fin-th", "bba-fin", "ibmp-acc", "acc-th"] },
     { id: "stable", t: "ความมั่นคง", tracks: ["acc-th", "ibmp-acc", "bba-acc", "ops-th"] },
@@ -318,6 +389,7 @@ window.TBS = {
     ["ประกาศ มธ. อัตราค่าธรรมเนียม ป.ตรี ขึ้นทะเบียนปีการศึกษา 2569 (15 ต.ค. 2568)", "https://drive.google.com/open?id=1IUjivsOVBxKWhB99joEjHoh8JOoqVoaw"],
     ["ประกาศ มธ. อัตราค่าธรรมเนียม ป.ตรี ขึ้นทะเบียนปีการศึกษา 2568", "https://drive.google.com/open?id=1AagaAOnU1v5S65QQDzTvcprNMAvuMvf2"],
     ["สำนักทะเบียน มธ. – ระเบียบค่าธรรมเนียม ป.ตรี", "https://reg.tu.ac.th/content/10"],
+    ["งานรับเข้า มธ. (TCAS)", "https://tuadmissions.in.th/"],
     ["TBS – ปริญญาตรี หลักสูตรภาษาไทย (8 สาขาวิชา)", "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"],
     ["TBS – หลักสูตรควบตรี-โท (IBMP)", "https://tbs.tu.ac.th/ibmp/"],
     ["BBA Intl – Fact Sheet Admissions 2027 (PDF)", "https://bba.tbs.tu.ac.th/upload/Factsheet.pdf"],
