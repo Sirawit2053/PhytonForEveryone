@@ -1,0 +1,12 @@
+{
+  "name": "BBM Guide · Dek72",
+  "short_name": "BBM 72",
+  "description": "คู่มือ BBM และระบบฝึก FORWARD + TU-GET สำหรับ Dek72 (ไม่เป็นทางการ)",
+  "lang": "th",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a56db",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

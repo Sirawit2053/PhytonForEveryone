@@ -38,13 +38,11 @@ const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").m
 
 /* ---------- state, kept only in this browser ---------- */
 const KEY = "bbm-guide-v1";
-const CO = D.fees.cohorts.map(c => c.id);
 function sanS(d) {
-  const o = { g: "all", ck: {}, nat: "th", co: "70", su: 0 };
+  const o = { g: "all", ck: {}, nat: "th", co: "72", su: 0 };
   if (d && typeof d === "object") {
     if (d.g === "all" || (typeof d.g === "string" && Object.prototype.hasOwnProperty.call(G, d.g))) o.g = d.g;
     if (d.nat === "th" || d.nat === "in") o.nat = d.nat;
-    if (CO.includes(d.co)) o.co = d.co;
     if (Number.isInteger(d.su) && d.su >= 0 && d.su <= 4) o.su = d.su;
     if (d.ck && typeof d.ck === "object") D.checklist.forEach(([id]) => { if (d.ck[id] === true) o.ck[id] = true; });
   }
@@ -59,44 +57,68 @@ const seg = (name, cur, opts, label) => `<div class="seg" role="group" aria-labe
   `<button type="button" data-seg="${name}" data-v="${esc(v)}" aria-pressed="${cur === v}">${esc(l)}</button>`).join("")}</div>`;
 
 /* ---------- hero ---------- */
-function nextEvent() {
-  for (const [ri, rn] of [[1, "Inter Portfolio 1"], [2, "Inter Portfolio 2"]]) {
-    for (const row of D.admit.sched) {
-      const v = row[ri], [, b] = span(v);
-      if (TODAY <= b) return { label: row[0], round: rn, v, st: status(v) };
-    }
-  }
-  return null;
-}
 function cells() {
   let n = 0;
   return D.groups.map(g => Array.from({ length: g.cr }, () => `<i data-g="${g.id}" class="${S.g === g.id ? "hi" : ""}" style="--c:${gc(g.id)};--i:${n++}"></i>`).join("")).join("");
 }
-function hero() {
-  const ev = nextEvent();
-  const cd = ev ? `<aside class="cd" aria-label="กำหนดการถัดไป">
-      <p class="lab"><i></i>${ev.st.k === "live" ? "เปิดอยู่ตอนนี้" : "กำหนดการถัดไป"} · ${esc(ev.round)}</p>
-      <b>${esc(ev.st.k === "live" && ev.st.t !== "วันนี้" ? ev.st.t.replace("เปิดอยู่ ", "") : ev.st.t)}</b>
-      <p><strong>${esc(ev.label)}</strong> ${esc(fv(ev.v))}</p>
-      <div class="row"><a class="btn pri" href="#board">ดูปฏิทินทั้งหมด${icon("arrow")}</a></div>
-    </aside>` : `<aside class="cd"><p class="lab"><i></i>รอบ 2570 ปิดแล้ว</p><p>รอประกาศรอบถัดไปที่ bbm.tbs.tu.ac.th</p></aside>`;
-  return `<section class="hero" id="top" aria-labelledby="top-h"><div class="wrap">
+function home() {
+  const g = grade(), dd = days(TODAY, OPEN72), q = quote();
+  const now = g >= 1 && g <= 6 ? `ม.${g}` : "Dek72";
+  const steps = [
+    ["ตอนนี้", now, "วางฐาน Quant ศัพท์ และผลการเรียน"],
+    ["ม.5", "TU-GET PBT 550 ขึ้นไป", "ปิดเกณฑ์ภาษาให้จบก่อนขึ้น ม.6"],
+    ["ปี 2571", "สอบ FORWARD", "คะแนนหลักที่ใช้จัดอันดับ (คาดการณ์ปีสอบ)"],
+    ["≈ ธ.ค. 2571", "สมัคร Inter Portfolio 1", "สัมภาษณ์ภาษาอังกฤษ ≈ ม.ค. 2572"],
+    ["2572", "BBM รหัส 72 · รุ่น 4", "ลุ้นทุนคะแนนสอบเข้าสูงสุด 2 ทุน"]
+  ];
+  const pb = D.tuget.pbt;
+  return `<section class="hero home" id="top" aria-labelledby="top-h"><div class="wrap">
     <div class="hero-top">
-      <div>
-        <p class="kick">${icon("info", "ic xs")}คู่มือไม่เป็นทางการ · คณะพาณิชยศาสตร์และการบัญชี มธ.</p>
-        <h1 id="top-h">BBM Thammasat<span>Bachelor of Business Management, International Program</span></h1>
-        <p class="th">${esc(D.name.th)}</p>
-        <div class="row hero-cta"><button type="button" class="btn hot" data-go="train">${icon("flame")}เข้าโหมดฝึก FORWARD</button><a class="btn ghost" href="#scholarship">ดูทุนเรียนฟรี${icon("arrow")}</a><a class="btn ghost" href="${esc(D.seesolo.url)}" target="_blank" rel="noopener">${icon("bolt")}ห้องซ้อม Seesolo${icon("ext", "ic xs")}<span class="sr"> (เปิดแท็บใหม่)</span></a></div>
+      <div class="hero-txt">
+        <p class="kick">${icon("info", "ic xs")}คู่มือไม่เป็นทางการ · สำหรับ Dek72</p>
+        <h1 id="top-h" tabindex="-1">BBM รุ่น 4<span>Dek72 · รหัส 72 · Thammasat BBM International</span></h1>
+        <p class="lead">คู่มือเตรียมยื่น BBM ด้วยคะแนน FORWARD และ TU-GET ข้อมูลจากประกาศทางการ แยกจากค่าคาดการณ์อย่างชัดเจนทุกจุด</p>
+        <div class="row hero-cta"><a class="btn hot" href="#/train">${icon("flame")}เริ่มฝึกวันนี้</a><a class="btn ghost" href="#/plan">${icon("map")}แผน 2 ปีของ Dek72</a><a class="btn ghost" href="${esc(D.seesolo.url)}" target="_blank" rel="noopener">${icon("bolt")}ห้องซ้อม Seesolo${icon("ext", "ic xs")}<span class="sr"> (เปิดแท็บใหม่)</span></a></div>
       </div>
-      ${cd}
-    </div>
-    <div class="cg">
-      <div class="cg-h"><b>120 หน่วยกิต ช่องละ 1 หน่วยกิต</b><span>แตะกลุ่มด้านล่างเพื่อดูในแผนภาพและรายวิชา</span></div>
-      <div class="cells${S.g === "all" ? "" : " dim"}" id="cells" role="img" aria-label="หลักสูตร 120 หน่วยกิต แต่ละช่องคือ 1 หน่วยกิต: วิชาศึกษาทั่วไป 24 วิชาเฉพาะ 3 กลุ่ม กลุ่มละ 30 และวิชาเลือกเสรี 6">${cells()}</div>
-      <div class="cleg" role="group" aria-label="เลือกกลุ่มวิชาเพื่อดูในแผนภาพและรายวิชา">${D.groups.map(g =>
-        `<button type="button" data-g="${g.id}" aria-pressed="${S.g === g.id}" style="--c:${gc(g.id)}"><span class="sw"></span><b>${g.cr}</b><small>${esc(g.th)}</small></button>`).join("")}</div>
+      <aside class="route" aria-labelledby="route-h">
+        <h2 id="route-h">เส้นทางของ Dek72</h2>
+        <ol>${steps.map(([w, t, d], i) => `<li class="${i ? "" : "now"}"><span class="rw">${esc(w)}</span><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join("")}</ol>
+        <p class="route-f"><b class="num" data-count="${dd}">${money(dd)}</b><span>วัน ถึงรอบสมัคร IP1 ที่คาดการณ์ (≈ 1 ธ.ค. 2571)</span><em class="badge est">คาดการณ์</em></p>
+      </aside>
     </div>
     <dl class="facts">${D.facts.map(f => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}<small>${esc(f.s)}</small></dd></div>`).join("")}</dl>
+  </div></section>
+  <section class="sec" id="h-tests" aria-labelledby="h-tests-h"><div class="wrap">
+    ${head("h-tests", "Two tests, two jobs", "สองสนามสอบ หน้าที่ต่างกัน", "FORWARD คือคะแนนที่ใช้จัดอันดับเรียกสัมภาษณ์และพิจารณาทุน ส่วน TU-GET คือเกณฑ์ภาษาอังกฤษขั้นต่ำที่ต้องผ่าน ไม่มีค่าน้ำหนัก")}
+    <div class="duo">
+      <a class="duo-c" href="#/forward">
+        <p class="duo-k">คะแนนหลัก · ใช้จัดอันดับ</p>
+        <h3>FORWARD</h3>
+        <p>90 ข้อ 3 ส่วน ส่วนละ 30 ข้อ 40 นาที จัดสอบโดย TCTC</p>
+        <div class="wsplit" role="img" aria-label="ค่าน้ำหนักใน BBM: Quant 45 เปอร์เซ็นต์ Qual 25 เปอร์เซ็นต์ English 30 เปอร์เซ็นต์">${D.admit.forward.map(([en, , w], i) => `<i class="s${i}" style="flex:${w}"><b>${w}%</b><small>${["Quant", "Qual", "English"][i]}</small></i>`).join("")}</div>
+        <span class="more">รู้จัก FORWARD ${icon("arrow", "ic xs")}</span>
+      </a>
+      <a class="duo-c" href="#/tuget">
+        <p class="duo-k">เกณฑ์ขั้นต่ำ · ผ่านหรือไม่ผ่าน</p>
+        <h3>TU-GET PBT</h3>
+        <p>ต้องได้ ${pb.bbm} จาก ${money(pb.max)} คะแนน · ค่าสอบ ${money(pb.fee)} บาท · มีสอบทุกเดือน</p>
+        <div class="gbar" role="img" aria-label="เกณฑ์ BBM 550 จาก 1,000 คะแนน"><i style="width:${pb.bbm / pb.max * 100}%"></i><em style="left:${pb.bbm / pb.max * 100}%">550</em></div>
+        <span class="more">ดูหน้า TU-GET ${icon("arrow", "ic xs")}</span>
+      </a>
+    </div>
+  </div></section>
+  <section class="sec" id="h-pages" aria-labelledby="h-pages-h"><div class="wrap">
+    ${head("h-pages", "Everything in one place", "ทุกหน้าในคู่มือนี้", "เลือกหน้าที่ต้องการ หรือใช้เมนูด้านบนได้ทุกเมื่อ")}
+    <div class="pcards">${PAGES.filter(p => p.id !== "home").map(p => `<a class="pcard" href="#/${p.id}"><span class="pc-i">${icon(p.ic)}</span><b>${esc(p.th)}</b><small>${esc(p.d)}</small></a>`).join("")}</div>
+  </div></section>
+  <section class="sec" id="h-read" aria-labelledby="h-read-h"><div class="wrap">
+    ${head("h-read", "How to read this guide", "อ่านข้อมูลในเว็บนี้อย่างไร")}
+    <div class="legend3">
+      <div class="panel"><p><em class="badge ok">ประกาศแล้ว</em></p><p>มาจากประกาศหรือเว็บทางการ เช่น ประกาศรับสมัครปีการศึกษา 2570 ประกาศค่าธรรมเนียม และเว็บสถาบันภาษา</p></div>
+      <div class="panel"><p><em class="badge est">คาดการณ์</em></p><p>ประเมินจากรูปแบบของรอบ 2570 สำหรับรอบของ Dek72 (ปีการศึกษา 2572) ต้องยึดประกาศจริงเมื่อออก</p></div>
+      <div class="panel"><p><em class="badge op">ความเห็นของเว็บนี้</em></p><p>ข้อแนะนำหรือการประเมินเชิงคุณภาพ ไม่ใช่ข้อมูลทางการ ใช้ประกอบการวางแผนเท่านั้น</p></div>
+    </div>
+    <figure class="qcard light"><blockquote>${esc(q)}</blockquote><figcaption>คำคมประจำวันสำหรับ Dek72 · <a href="#k-q">ดูทั้งหมด</a></figcaption></figure>
   </div></section>`;
 }
 
@@ -137,8 +159,14 @@ function courseList() {
     : `<p class="empty">ไม่พบรายวิชาที่ตรงกับ “${esc(S.q)}”</p>`;
 }
 function curriculum() {
-  return `<section class="sec tint" id="curriculum" aria-labelledby="curriculum-h"><div class="wrap">
+  return `<section class="sec" id="curriculum" aria-labelledby="curriculum-h"><div class="wrap">
     ${head("curriculum", "Curriculum 2027 · 120 credits", "เรียนอะไรบ้าง", "วิชาศึกษาทั่วไป 24 หน่วยกิต วิชาเฉพาะ 90 หน่วยกิต แบ่งเป็น 3 กลุ่ม กลุ่มละ 30 และวิชาเลือกเสรี 6 หน่วยกิต ไม่มีวิชาเอก ทุกคนเรียนครบทั้งสามกลุ่ม")}
+    <div class="cg">
+      <div class="cg-h"><b>120 หน่วยกิต ช่องละ 1 หน่วยกิต</b><span>แตะกลุ่มเพื่อดูในแผนภาพและรายวิชา</span></div>
+      <div class="cells${S.g === "all" ? "" : " dim"}" id="cells" role="img" aria-label="หลักสูตร 120 หน่วยกิต แต่ละช่องคือ 1 หน่วยกิต: วิชาศึกษาทั่วไป 24 วิชาเฉพาะ 3 กลุ่ม กลุ่มละ 30 และวิชาเลือกเสรี 6">${cells()}</div>
+      <div class="cleg" role="group" aria-label="เลือกกลุ่มวิชาเพื่อดูในแผนภาพและรายวิชา">${D.groups.map(g =>
+        `<button type="button" data-g="${g.id}" aria-pressed="${S.g === g.id}" style="--c:${gc(g.id)}"><span class="sw"></span><b>${g.cr}</b><small>${esc(g.th)}</small></button>`).join("")}</div>
+    </div>
     <div class="ctools">
       <div class="chips" role="group" aria-label="กรองตามกลุ่มวิชา">
         <button type="button" data-g="all" aria-pressed="${S.g === "all"}">ทั้งหมด</button>
@@ -169,14 +197,6 @@ function week() {
   </div></section>`;
 }
 
-/* ---------- careers ---------- */
-function careers() {
-  return `<section class="sec tint" id="careers" aria-labelledby="careers-h"><div class="wrap">
-    ${head("careers", "Where it can lead", "จบแล้วทำอะไรได้", "BBM ยังไม่มีบัณฑิต จึงยังไม่มีสถิติการได้งาน รายการนี้เว็บนี้สรุปจากรายวิชาว่าทักษะไหนพาไปงานแบบไหน")}
-    <div class="g4">${D.careers.map(c => `<div class="panel car"><h3>${esc(c.t)}</h3><p class="th">${esc(c.th)}</p><p><b>วิชาที่ปูทาง:</b> ${esc(c.why)}</p></div>`).join("")}</div>
-  </div></section>`;
-}
-
 /* ---------- compare ---------- */
 function compare() {
   return `<section class="sec" id="compare" aria-labelledby="compare-h"><div class="wrap">
@@ -191,8 +211,9 @@ function compare() {
 function admissions() {
   const A = D.admit, tot = A.seats.reduce((s, x) => s + x.n, 0);
   const bars = arr => arr.map(([en, th, w]) => `<div class="wbar"><span>${esc(en)} <small>${esc(th)}</small></span><b>${w}%</b><div class="tr"><i style="width:${w}%"></i></div></div>`).join("");
-  return `<section class="sec tint" id="admissions" aria-labelledby="admissions-h"><div class="wrap">
-    ${head("admissions", "Admissions 2027", "เกณฑ์รับสมัครปีการศึกษา 2570", "สมัครตรงกับโครงการ 2 รอบ Inter Portfolio 1 และ 2 ทุกคนต้องผ่านครบ 3 ขั้น")}
+  return `<section class="sec" id="admissions" aria-labelledby="admissions-h"><div class="wrap">
+    ${head("admissions", "Admissions 2027 · latest announced", "เกณฑ์รับสมัครปีการศึกษา 2570", "รอบล่าสุดที่ประกาศจริง สมัครตรงกับโครงการ 2 รอบ คือ Inter Portfolio 1 และ 2 ผู้สมัครต้องผ่านครบทั้ง 3 ขั้น")}
+    <p class="note">${icon("info")}<span>Dek72 จะสมัครในรอบปีการศึกษา 2572 ซึ่งยังไม่ประกาศ เกณฑ์ด้านล่างคือรอบ 2570 ใช้เป็นแนวทางที่ใกล้เคียงที่สุด <em class="badge ok">ประกาศแล้ว</em></span></p>
     <div class="steps">${A.steps.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><small>${esc(s.s)}</small>${i < 2 ? `<span class="and" aria-hidden="true">AND</span>` : ""}</div>`).join("")}</div>
     <div class="g2" style="margin-top:20px">
       <div class="panel"><h3>ค่าน้ำหนักคะแนนวิชาการ</h3>
@@ -203,7 +224,7 @@ function admissions() {
       </div>
       <div class="stack-gap">
         <div class="panel"><h3>ภาษาอังกฤษขั้นต่ำ</h3>
-          <div class="tbl-wrap" tabindex="0"><table class="mini"><thead><tr><th>สนามสอบ</th><th>ขั้นต่ำ</th><th>เงื่อนไข</th></tr></thead><tbody>${A.english.map(([t, m, n]) => `<tr><td>${esc(t)}</td><td class="big">${esc(m)}</td><td>${esc(n)}</td></tr>`).join("")}</tbody></table></div>
+          <div class="tbl-wrap" tabindex="0"><table class="mini"><thead><tr><th>สนามสอบ</th><th>ขั้นต่ำ</th><th>เงื่อนไข</th></tr></thead><tbody>${A.english.map(([t, m, n]) => `<tr${t.startsWith("TU-GET") ? ' class="me"' : ""}><td>${esc(t)}${t === "TU-GET PBT" ? ` <em class="badge ok sm">สนามที่ใช้</em>` : ""}</td><td class="big">${esc(m)}</td><td>${esc(n)}</td></tr>`).join("")}</tbody></table></div>
           <p style="margin-top:10px;font-size:14.5px;color:var(--ink2)">ผลสอบอายุไม่เกิน 2 ปีนับถึงวันสมัคร</p>
         </div>
         <div class="panel"><h3>รหัสส่งคะแนนตรงเข้าโครงการ</h3>
@@ -224,14 +245,18 @@ function admissions() {
 }
 
 /* ---------- departures board ---------- */
+const proj = v => {
+  const [a, b] = span(v), A = new Date(a.getFullYear() + 2, a.getMonth(), 1), B = new Date(b.getFullYear() + 2, b.getMonth(), 1);
+  const m = d => `${MO[d.getMonth()]} ${be(d)}`;
+  return +A === +B ? `≈ ${m(A)}` : `≈ ${m(A)} – ${m(B)}`;
+};
 function board() {
-  const cell = v => { const s = status(v); return `<span class="flap">${esc(fv(v))}</span><br><span class="st ${s.k}"><i></i>${esc(s.t)}</span>`; };
-  return `<section class="sec board-sec" id="board" aria-labelledby="board-h"><div class="wrap">
-    ${head("board", "Departures · Admissions calendar", "ปฏิทินรับสมัคร 2570", `สถานะคำนวณจากวันที่ในเครื่องคุณ วันนี้คือ ${esc(fd(TODAY))}`)}
-    <div class="board-wrap" tabindex="0" role="region" aria-label="ปฏิทินรับสมัคร เลื่อนซ้ายขวาได้"><table class="board"><thead><tr><th scope="col">ขั้นตอน</th><th scope="col">${icon("plane", "ic xs")} Inter Portfolio 1</th><th scope="col">${icon("plane", "ic xs")} Inter Portfolio 2</th></tr></thead>
-      <tbody>${D.admit.sched.map(([l, a, b]) => `<tr><td>${esc(l)}</td><td>${cell(a)}</td><td>${cell(b)}</td></tr>`).join("")}</tbody></table></div>
-    <div class="board-legend"><span class="st live"><i></i>กำลังเปิด</span><span class="st soon"><i></i>ยังไม่ถึง</span><span class="st done"><i></i>ผ่านแล้ว</span></div>
-    <p class="note" style="margin-top:16px">${icon("info")}<span>สมัครและจ่ายเงินที่ bbm.tbs.tu.ac.th ส่วนการยืนยันสิทธิ์ทำในระบบกลาง student.mytcas.com ตามประกาศมหาวิทยาลัยลงวันที่ 17 พ.ย. 2569</span></p>
+  return `<section class="sec" id="board" aria-labelledby="board-h"><div class="wrap">
+    ${head("board", "Admissions calendar", "ปฏิทินรับสมัคร: รอบ 2570 กับรอบของ Dek72", "คอลัมน์ Dek72 เลื่อนวันที่ของรอบ 2570 ไป 2 ปีและแสดงเพียงระดับเดือน เพื่อไม่ให้ดูแม่นยำเกินจริง")}
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="ปฏิทินรับสมัคร เลื่อนซ้ายขวาได้"><table class="cal">
+      <thead><tr><th scope="col">ขั้นตอน</th><th scope="col">IP1 · 2570 <em class="badge ok sm">ประกาศแล้ว</em></th><th scope="col" class="p">IP1 · Dek72 <em class="badge est sm">คาดการณ์</em></th><th scope="col">IP2 · 2570 <em class="badge ok sm">ประกาศแล้ว</em></th><th scope="col" class="p">IP2 · Dek72 <em class="badge est sm">คาดการณ์</em></th></tr></thead>
+      <tbody>${D.admit.sched.map(([l, a, b]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(fv(a))}</td><td class="p">${esc(proj(a))}</td><td>${esc(fv(b))}</td><td class="p">${esc(proj(b))}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note" style="margin-top:16px">${icon("info")}<span>รอบ 2570 สมัครและชำระเงินที่ bbm.tbs.tu.ac.th ส่วนการยืนยันสิทธิ์ทำในระบบ student.mytcas.com ตามประกาศมหาวิทยาลัยลงวันที่ 17 พ.ย. 2569 วันที่ของ Dek72 จะประกาศจริงประมาณปลายปี 2571</span></p>
   </div></section>`;
 }
 
@@ -240,11 +265,11 @@ function ckProg() {
   const n = D.checklist.filter(([id]) => S.ck[id]).length, all = D.checklist.length;
   $("#ckn").textContent = `${n}/${all}`;
   $("#ckbar").style.width = `${(n / all) * 100}%`;
-  $("#ckmsg").textContent = n === all ? "ครบแล้ว รอประกาศรายชื่อมีสิทธิ์สัมภาษณ์" : `เหลืออีก ${all - n} ข้อ`;
+  $("#ckmsg").textContent = n === all ? "ครบแล้ว พร้อมสำหรับวันสมัคร" : `เหลืออีก ${all - n} ข้อ`;
 }
 function checklist() {
-  return `<section class="sec tint" id="checklist" aria-labelledby="checklist-h"><div class="wrap">
-    ${head("checklist", "Application checklist", "เช็กลิสต์ก่อนสมัคร", "ติ๊กได้เลย ระบบจำไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่ไหน")}
+  return `<section class="sec" id="checklist" aria-labelledby="checklist-h"><div class="wrap">
+    ${head("checklist", "Application checklist", "เช็กลิสต์ก่อนสมัคร (FORWARD + TU-GET)", "ติ๊กได้ทันที ระบบบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งข้อมูลไปที่ใด")}
     <div class="ck">
       <div class="prog"><b id="ckn" class="num">0/0</b><div class="tr" aria-hidden="true"><i id="ckbar"></i></div><p id="ckmsg" aria-live="polite"></p>
         <div class="row"><button type="button" class="btn line" id="ckreset">${icon("reset")}ล้างเช็กลิสต์</button></div></div>
@@ -255,30 +280,29 @@ function checklist() {
 
 /* ---------- fees ---------- */
 function feeCalc() {
-  const c = D.fees.cohorts.find(x => x.id === S.co), th = S.nat === "th";
+  const c = D.fees.cohorts.find(x => x.id === "72"), th = S.nat === "th";
   const term = th ? c.th : c.in, sum = th ? c.su[0] : c.su[1], n = D.fees.terms;
   const total = term * n + sum * S.su;
   $("#ftotal").textContent = `${money(total)} บาท`;
   $("#fwork").textContent = `${n} เทอม × ${money(term)}${S.su ? ` + ภาคฤดูร้อน ${S.su} ครั้ง × ${money(sum)}` : ""} = ${money(total)} บาท`;
   $("#fsu").textContent = S.su;
   $("#sudn").disabled = S.su <= 0; $("#suup").disabled = S.su >= 4;
-  $$("#ftab tbody tr").forEach(tr => tr.classList.toggle("me", tr.dataset.co === S.co));
 }
 function fees() {
   const F = D.fees;
   return `<section class="sec" id="fees" aria-labelledby="fees-h"><div class="wrap">
-    ${head("fees", "Tuition & fees", "ค่าเรียนทั้งหลักสูตร", "อัตราจากประกาศมหาวิทยาลัยธรรมศาสตร์ เรื่องอัตราค่าธรรมเนียมการศึกษาของหลักสูตรนี้ ทั้งภาคปกติและภาคฤดูร้อน")}
+    ${head("fees", "Tuition & fees", "ค่าเรียนของรหัส 72", "อัตราจากประกาศมหาวิทยาลัยธรรมศาสตร์ เรื่องอัตราค่าธรรมเนียมการศึกษาของหลักสูตรนี้ ทั้งภาคปกติและภาคฤดูร้อน อัตราของรหัส 72 ประกาศไว้แล้ว")}
     <div class="fees">
       <div class="panel calc">
-        <h3>ลองคิดงบของคุณ</h3>
-        <div class="field"><span>รหัสนักศึกษา (ปีที่เข้า)</span>${seg("co", S.co, F.cohorts.map(c => [c.id, c.id]), "รหัสนักศึกษา")}</div>
+        <h3>คำนวณงบของ Dek72 <em class="badge ok sm">อัตราประกาศแล้ว</em></h3>
+        <p class="calc-s">รหัส 72 เข้าเรียนปีการศึกษา 2572 ภาคปกติ 7 ภาค</p>
         <div class="field"><span>สัญชาติ</span>${seg("nat", S.nat, [["th", "ไทย"], ["in", "ต่างชาติ"]], "สัญชาติ")}</div>
         <div class="field"><span>จำนวนภาคฤดูร้อนที่จะลง</span><div class="stepper"><button type="button" id="sudn" aria-label="ลดจำนวนภาคฤดูร้อน">−</button><output id="fsu" aria-live="polite">0</output><button type="button" id="suup" aria-label="เพิ่มจำนวนภาคฤดูร้อน">+</button></div></div>
         <div class="total"><span style="font-size:14px;color:var(--mute)">ประมาณการทั้งหลักสูตร</span><b id="ftotal" class="num"></b><p id="fwork"></p></div>
       </div>
       <div class="stack-gap">
         <div class="tbl-wrap" tabindex="0"><table class="ftable" id="ftab"><thead><tr><th scope="col" rowspan="2" style="text-align:left;vertical-align:bottom">รหัส</th><th scope="colgroup" colspan="2">ภาคปกติ / เทอม</th><th scope="colgroup" colspan="2">ภาคฤดูร้อน / ครั้ง</th></tr><tr><th scope="col" class="n">ไทย</th><th scope="col" class="n">ต่างชาติ</th><th scope="col" class="n">ไทย</th><th scope="col" class="n">ต่างชาติ</th></tr></thead>
-          <tbody>${F.cohorts.map(c => `<tr data-co="${c.id}"><td>${esc(c.id)} <span style="color:var(--mute);font-weight:400">(${esc(c.y)})</span></td><td class="n">${money(c.th)}</td><td class="n">${money(c.in)}</td><td class="n">${money(c.su[0])}</td><td class="n">${money(c.su[1])}</td></tr>`).join("")}</tbody></table></div>
+          <tbody>${F.cohorts.map(c => `<tr data-co="${c.id}"${c.id === "72" ? ' class="me"' : ""}><td>${esc(c.id)} <span style="color:var(--mute);font-weight:400">(${esc(c.y)})</span></td><td class="n">${money(c.th)}</td><td class="n">${money(c.in)}</td><td class="n">${money(c.su[0])}</td><td class="n">${money(c.su[1])}</td></tr>`).join("")}</tbody></table></div>
         <ul class="ul" style="font-size:15px">${F.notes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
       </div>
     </div>
@@ -288,13 +312,14 @@ function fees() {
 /* ---------- scholarship, life ---------- */
 function scholarship() {
   const s = D.scholarship;
-  return `<section class="sec tint" id="scholarship" aria-labelledby="scholarship-h"><div class="wrap">
+  return `<section class="sec" id="scholarship" aria-labelledby="scholarship-h"><div class="wrap">
     ${head("scholarship", "Academic Excellence Scholarship", "ทุนคะแนนสอบเข้าสูงสุด", "ประกาศคณะพาณิชยศาสตร์และการบัญชี ลงวันที่ 26 ต.ค. 2569 มีผลตั้งแต่ปีการศึกษา 2570 เป็นต้นไป")}
     <div class="sch">
       <div class="big"><b>${s.n} ทุน</b><p>${esc(s.what).replace("3.5 ปี", `<span class="nw">3.5 ปี</span>`)}<br>สำหรับ${esc(s.who)}</p></div>
       <div class="panel"><h3>เงื่อนไขการรักษาทุน</h3><ul class="ul">${s.keep.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
         <p style="margin-top:14px;font-size:15px;color:var(--ink2)">ทุนให้ผู้ที่มีคะแนนสอบเข้าสูงสุดในกลุ่มผู้ผ่านการคัดเลือกทั้งหมด ไม่ได้ประกาศคะแนนขั้นต่ำไว้</p>
-        <div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-go="train">${icon("flame")}อยากได้ทุนนี้ เริ่มฝึกเลย</button></div></div>
+        <p style="margin-top:10px;font-size:15px;color:var(--ink2)">มูลค่าสำหรับรหัส 72 คือค่าเทอม 7 × 142,900 = <b>1,000,300 บาท</b> (นักศึกษาไทย) ยังไม่รวมภาคฤดูร้อนปีแรกที่ทุนครอบคลุม</p>
+        <div class="row" style="margin-top:14px"><a class="btn pri" href="#/train">${icon("flame")}เริ่มฝึกเพื่อทุนนี้</a></div></div>
     </div>
   </div></section>`;
 }
@@ -307,8 +332,8 @@ function life() {
 
 /* ---------- faq, contact, sources ---------- */
 function faq() {
-  return `<section class="sec tint" id="faq" aria-labelledby="faq-h"><div class="wrap">
-    ${head("faq", "Straight answers", "คำถามที่คนสงสัย", "ตอบจากประกาศทางการ ถ้าประกาศไม่ได้บอก เว็บนี้จะบอกว่าไม่รู้")}
+  return `<section class="sec" id="faq" aria-labelledby="faq-h"><div class="wrap">
+    ${head("faq", "Straight answers", "คำถามที่พบบ่อย", "ตอบจากประกาศทางการ หากประกาศไม่ได้ระบุ เว็บนี้จะแจ้งว่าไม่มีข้อมูล")}
     <div class="faq">${D.faq.map(f => `<details><summary>${esc(f.q)}${icon("down")}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
   </div></section>`;
 }
@@ -334,18 +359,20 @@ const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const TODAYK = dkey(TODAY);
 const MIDS = [...TR.missions.map(m => m[0]), "m6"];
 const SECS = ["q", "l", "e"];
-const SLAB = { q: "Quant", l: "Qual", e: "English" };
+const DS = ["q", "l", "e", "t"];
+const SLAB = { q: "Quant", l: "Qual", e: "English", t: "TU-GET" };
 const QI = {};
-SECS.forEach(s => TR.drill[s].forEach(it => { QI[it.id] = { s, it }; }));
+DS.forEach(s => TR.drill[s].forEach(it => { QI[it.id] = { s, it }; }));
+const OPEN72 = new Date(2028, 11, 1);
+const TGP = [["s", "Structure", 250], ["v", "Vocabulary", 250], ["r", "Reading", 500]];
+const okTg = m => m && okKey(m.d) && TGP.every(([k, , mx]) => Number.isInteger(m[k]) && m[k] >= 0 && m[k] <= mx);
 const okKey = k => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k) && dkey(pkey(k)) === k;
 const okMock = m => m && okKey(m.d) && SECS.every(k => Number.isInteger(m[k]) && m[k] >= 0 && m[k] <= 30);
 
 function sanT(d) {
-  const T = { co: "72", why: "", view: "guide", log: {}, dr: { d: TODAYK, off: 0, a: {} }, st: { q: [0, 0], l: [0, 0], e: [0, 0] }, mocks: [], tgt: 85, pre: 25, qo: 0, bk: "" };
+  const T = { co: "72", why: "", log: {}, dr: { d: TODAYK, off: 0, a: {} }, st: { q: [0, 0], l: [0, 0], e: [0, 0], t: [0, 0] }, mocks: [], tg: [], tgt: 85, pre: 25, qo: 0, bk: "" };
   if (d && typeof d === "object") {
-    if (TR.cohorts.includes(d.co)) T.co = d.co;
     if (typeof d.why === "string") T.why = d.why.slice(0, 200);
-    if (d.view === "train" || d.view === "guide") T.view = d.view;
     if (d.log && typeof d.log === "object") Object.entries(d.log).forEach(([k, v]) => {
       if (!okKey(k) || !v || typeof v !== "object" || pkey(k) > TODAY) return;
       const m = Array.isArray(v.m) ? [...new Set(v.m.filter(x => MIDS.includes(x)))] : [];
@@ -356,8 +383,10 @@ function sanT(d) {
       if (Number.isInteger(d.dr.off) && d.dr.off >= 0) T.dr.off = d.dr.off % 1000;
       if (d.dr.a && typeof d.dr.a === "object") Object.entries(d.dr.a).forEach(([k, v]) => { if (QI[k] && Number.isInteger(v) && v >= 0 && v < 4) T.dr.a[k] = v; });
     }
-    if (d.st && typeof d.st === "object") SECS.forEach(s => { const a = d.st[s]; if (Array.isArray(a) && a.length === 2 && a.every(n => Number.isInteger(n) && n >= 0) && a[0] <= a[1]) T.st[s] = a; });
-    if (Array.isArray(d.mocks)) T.mocks = d.mocks.filter(okMock).map(m => ({ d: m.d, q: m.q, l: m.l, e: m.e })).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).slice(-200);
+    if (d.st && typeof d.st === "object") DS.forEach(s => { const a = d.st[s]; if (Array.isArray(a) && a.length === 2 && a.every(n => Number.isInteger(n) && n >= 0) && a[0] <= a[1]) T.st[s] = a; });
+    const byD = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0;
+    if (Array.isArray(d.mocks)) T.mocks = d.mocks.filter(okMock).map(m => ({ d: m.d, q: m.q, l: m.l, e: m.e })).sort(byD).slice(-200);
+    if (Array.isArray(d.tg)) T.tg = d.tg.filter(okTg).filter(m => pkey(m.d) <= TODAY).map(m => ({ d: m.d, s: m.s, v: m.v, r: m.r })).sort(byD).slice(-50);
     if (Number.isInteger(d.tgt) && d.tgt >= 50 && d.tgt <= 100) T.tgt = d.tgt;
     if (d.pre === 25 || d.pre === 50) T.pre = d.pre;
     if (Number.isInteger(d.qo) && d.qo >= 0) T.qo = d.qo % 1000;
@@ -372,7 +401,7 @@ const saveT = () => { try { localStorage.setItem(TK, JSON.stringify(T)); } catch
 /* ---------- derived numbers ---------- */
 const comp = (q, l, e) => q / 30 * 45 + l / 30 * 25 + e / 30 * 30;
 const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
-const AY = () => 2026 + (+T.co - 70);              // year applications open (CE)
+const AY = () => 2028;                             // Dek72: applications expected to open Dec 2028 (2571)
 const dayNum = Math.round((TODAY - new Date(2026, 0, 1)) / 864e5);
 const cnt = k => (T.log[k] ? T.log[k].m.length : 0);
 const lvl = n => n >= 6 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
@@ -381,16 +410,15 @@ function grade() {
   return 6 - ((2500 + +T.co - 1) - sy);
 }
 function schVal() {
-  const id = T.co === "73" ? "73+" : T.co, c = D.fees.cohorts.find(x => x.id === id);
-  return { th: c.th * D.fees.terms, in: c.in * D.fees.terms, rate: c.th, rin: c.in, id };
+  const c = D.fees.cohorts.find(x => x.id === "72");
+  return { th: c.th * D.fees.terms, in: c.in * D.fees.terms, rate: c.th, rin: c.in, id: "72" };
 }
 function miles() {
-  const a = AY(), real = T.co === "70";
   return [
-    { t: "สอบ FORWARD รอบแรกของปี", s: new Date(a, 5, 28), e: new Date(a, 5, 28), est: true },
-    { t: "สมัคร Inter Portfolio 1", s: new Date(a, 11, 1), e: new Date(a + 1, 0, 4), est: !real },
-    { t: "สอบสัมภาษณ์ภาษาอังกฤษ", s: new Date(a + 1, 0, 31), e: new Date(a + 1, 0, 31), est: !real },
-    { t: "ประกาศผลผู้ผ่านการคัดเลือก", s: new Date(a + 1, 1, 19), e: new Date(a + 1, 1, 19), est: !real }
+    { t: "เริ่มปีที่ต้องสอบ FORWARD", s: new Date(2028, 0, 1), e: new Date(2028, 0, 1), est: true },
+    { t: "สมัคร Inter Portfolio 1", s: new Date(2028, 11, 1), e: new Date(2029, 0, 4), est: true },
+    { t: "สอบสัมภาษณ์ภาษาอังกฤษ", s: new Date(2029, 0, 31), e: new Date(2029, 0, 31), est: true },
+    { t: "ประกาศผลผู้ผ่านการคัดเลือก", s: new Date(2029, 1, 19), e: new Date(2029, 1, 19), est: true }
   ];
 }
 function target() {
@@ -414,34 +442,30 @@ const weekday = () => TR.weekday[TODAY.getDay()];
 
 /* ---------- train hero ---------- */
 function tHero() {
-  const g = grade(), tg = target(), sv = schVal(), st = streaks(), a = AY();
-  const sub = T.co === "70" ? "รอบนี้คือรอบของนาย รอบ Inter Portfolio 1 เปิดรับอยู่"
-    : `ยื่นจริงประมาณ ธ.ค. ${a + 543} ยังมีเวลา แต่ไม่ได้เยอะอย่างที่คิด`;
+  const g = grade(), tg = target(), sv = schVal(), st = streaks();
   const clock = tg ? `<p class="lab"><i></i>${tg.live ? "เปิดอยู่ ปิดรับใน" : "นับถอยหลังถึง"} · ${esc(tg.m.t)}</p>
       <div class="tick" id="tick" aria-hidden="true"><div><b id="tk-d">0</b><span>วัน</span></div><div><b id="tk-h">00</b><span>ชั่วโมง</span></div><div><b id="tk-m">00</b><span>นาที</span></div><div><b id="tk-s">00</b><span>วินาที</span></div></div>
       <p class="sr">${tg.live ? "ปิดรับในอีก" : "อีก"} ${days(TODAY, tg.at)} วัน</p>
-      <p class="cl-sub">${esc(fD(tg.m.s, tg.m.e))}${tg.m.est ? " · ประมาณการจากรอบ 2570 ยังไม่ใช่ประกาศจริง" : ""}</p>`
-    : `<p class="lab"><i></i>รอบของ Dek${T.co} จบแล้ว</p><p class="cl-sub">เลือกรุ่นใหม่ด้านบน</p>`;
+      <p class="cl-sub">${esc(fD(tg.m.s, tg.m.e))}${tg.m.est ? " · คาดการณ์จากรอบ 2570 ยังไม่ใช่ประกาศจริง" : ""}</p>`
+    : `<p class="lab"><i></i>รอบของ Dek72 ผ่านไปแล้ว</p>`;
   const ms = miles().map(m => { const s = stD(m.s, m.e); return `<li class="${s.k}"><b>${esc(m.t)}</b><span>${m.est ? "≈ " : ""}${esc(fD(m.s, m.e))}</span><em>${esc(s.t)}</em></li>`; }).join("");
+  const toc = [["t-today", "ภารกิจวันนี้"], ["t-drill", "โจทย์ประจำวัน"], ["#/track", "บันทึกคะแนน"], ["t-data", "สำรองข้อมูล"]];
   return `<section class="thero" id="t-top" aria-labelledby="t-top-h">
-    <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap">
-      <div class="th-top">
-        <p class="kick">${icon("flame", "ic xs")}โหมดฝึก · ข้อมูลอยู่ในเบราว์เซอร์นี้ <a href="#t-data">สำรองข้อมูล</a></p>
-        <div class="co-pick"><span>ฉันคือ</span>${seg("tco", T.co, TR.cohorts.map(c => [c, "Dek" + c]), "เลือกรุ่นของคุณ")}</div>
-      </div>
-      <h1 id="t-top-h"><span class="gr">Dek${esc(T.co)}</span> <span class="nw">→ BBM รหัส ${esc(T.co)}</span><em>เป้าหมายคือทุนเรียนฟรี</em></h1>
-      <p class="th-sub">${g >= 1 && g <= 6 ? `ตอนนี้น่าจะอยู่ ม.${g} · ` : ""}${esc(sub)}</p>
+      <p class="kick">${icon("flame", "ic xs")}โหมดฝึก · ข้อมูลอยู่ในเบราว์เซอร์นี้ <a href="#t-data">สำรองข้อมูล</a></p>
+      <h1 id="t-top-h" tabindex="-1">Dek72 <span class="nw">→ BBM รหัส 72</span><em>เป้าหมาย: ทุนคะแนนสอบเข้าสูงสุด</em></h1>
+      <p class="th-sub">${g >= 1 && g <= 6 ? `ตอนนี้อยู่ชั้น ม.${g} · ` : ""}รอบสมัครที่คาดการณ์คือ ธ.ค. 2571 มีเวลาประมาณสองปี เพียงพอหากเริ่มอย่างสม่ำเสมอตั้งแต่วันนี้</p>
       <div class="th-grid">
         <div class="clock">${clock}<ol class="ms">${ms}</ol></div>
         <div class="th-side">
           <div class="sv"><p>ทุนนี้มีมูลค่าอย่างน้อย</p><b class="num" data-count="${sv.th}">${money(sv.th)}</b><span>บาท</span>
-            <p class="sv-s">ค่าเทอมคนไทยรหัส ${esc(sv.id)}: ${D.fees.terms} เทอม × ${money(sv.rate)} (ต่างชาติ ${money(sv.in)}) ยังไม่รวมภาคฤดูร้อน ซึ่งปีแรกทุนก็ครอบคลุม · <strong>มีแค่ 2 ทุนต่อรุ่น</strong></p></div>
-          <a class="streak" href="#t-today"><span class="fl" aria-hidden="true">${icon("flame")}</span><span><b class="num" id="hs-cur">${st.cur}</b> วันติด</span><small>สถิติสูงสุด ${st.best} วัน · วันนี้ <span id="hs-today">${cnt(TODAYK)}</span>/6</small></a>
-          <label class="why"><span>เหตุผลที่ฉันต้องเข้า BBM <small>เขียนไว้ แล้วกลับมาอ่านวันที่ไม่อยากทำ</small></span><textarea id="why" maxlength="200" rows="3" placeholder="เช่น อยากให้พ่อแม่ไม่ต้องจ่ายค่าเทอมล้านบาท">${esc(T.why)}</textarea></label>
+            <p class="sv-s">ค่าเทอมนักศึกษาไทยรหัส 72: ${D.fees.terms} ภาค × ${money(sv.rate)} (ต่างชาติ ${money(sv.in)}) ยังไม่รวมภาคฤดูร้อน · <strong>มีเพียง 2 ทุนต่อรุ่น</strong></p></div>
+          <a class="streak" href="#t-today"><span class="fl" aria-hidden="true">${icon("flame")}</span><span><b class="num" id="hs-cur">${st.cur}</b> วันติดต่อกัน</span><small>สถิติสูงสุด ${st.best} วัน · วันนี้ <span id="hs-today">${cnt(TODAYK)}</span>/6</small></a>
+          <label class="why"><span>เหตุผลที่ต้องเข้า BBM <small>เขียนไว้ แล้วกลับมาอ่านในวันที่ไม่อยากฝึก</small></span><textarea id="why" maxlength="200" rows="3" placeholder="เช่น อยากให้ครอบครัวไม่ต้องจ่ายค่าเทอมหนึ่งล้านบาท">${esc(T.why)}</textarea></label>
         </div>
       </div>
-      <figure class="qcard"><blockquote id="qtext">${esc(quote())}</blockquote><figcaption><span>คำปลุกใจประจำวัน · เปลี่ยนทุกวัน</span><button type="button" class="btn sm glass" id="qnext">${icon("shuffle")}อีกประโยค</button></figcaption></figure>
+      <figure class="qcard"><blockquote id="qtext">${esc(quote())}</blockquote><figcaption><span>คำคมประจำวัน · เปลี่ยนทุกวัน</span><button type="button" class="btn sm glass" id="qnext">${icon("shuffle")}ประโยคถัดไป</button></figcaption></figure>
+      <nav class="toc on-blue" aria-label="หัวข้อในหน้าโหมดฝึก">${toc.map(([h, l]) => `<a href="${h.startsWith("#") ? h : "#" + h}">${esc(l)}</a>`).join("")}</nav>
     </div>
   </section>`;
 }
@@ -469,7 +493,7 @@ function heatHTML() {
 function today() {
   const wd = weekday(), h = heatHTML(), st = streaks();
   return `<section class="sec" id="t-today" aria-labelledby="t-today-h"><div class="wrap">
-    ${head("t-today", `Daily missions · ${esc(wd[0])}`, `ภารกิจวันนี้: ${esc(wd[1])}`, "ทำอย่างน้อย 3 จาก 6 ข้อ วันนี้ถึงจะนับ streak ทำครบ 6 ข้อคือวันที่สมบูรณ์ ระบบเริ่มนับใหม่ทุกเที่ยงคืน")}
+    ${head("t-today", `Daily missions · ${esc(wd[0])}`, `ภารกิจวันนี้: ${esc(wd[1])}`, "ทำอย่างน้อย 3 จาก 6 ข้อเพื่อนับเป็นวันฝึก (streak) ทำครบ 6 ข้อคือวันที่สมบูรณ์ ระบบเริ่มนับใหม่ทุกเที่ยงคืน")}
     <div class="today">
       <div class="panel misp">
         <div class="mis-h">
@@ -515,7 +539,7 @@ function misProg() {
   if (!r) return;
   r.style.strokeDashoffset = (RC * (1 - n / 6)).toFixed(2);
   $("#misn").textContent = `${n}/6`;
-  $("#mism").textContent = n === 0 ? "เริ่มข้อแรกก่อน ที่เหลือจะง่ายขึ้นเอง" : n < 3 ? `อีก ${3 - n} ข้อ วันนี้ก็นับ streak แล้ว` : n < 6 ? `วันนี้นับ streak แล้ว ไปต่ออีก ${6 - n} ข้อให้ครบ` : "ครบ 6/6 วันนี้ชนะแล้ว";
+  $("#mism").textContent = n === 0 ? "เริ่มจากข้อแรก ข้อต่อไปจะง่ายขึ้น" : n < 3 ? `อีก ${3 - n} ข้อ วันนี้จะนับเป็นวันฝึก` : n < 6 ? `นับเป็นวันฝึกแล้ว เหลืออีก ${6 - n} ข้อจะครบ` : "ครบ 6/6 วันนี้สมบูรณ์";
   const st = streaks();
   [["#s-cur", st.cur], ["#s-best", st.best], ["#s-all", st.all], ["#hs-cur", st.cur], ["#hs-today", n]].forEach(([s, v]) => { const el = $(s); if (el) el.textContent = v; });
   const sf = $("#s-f"); if (sf) sf.textContent = f1(st.fmin / 60);
@@ -529,13 +553,14 @@ function setM(id, on) {
   if (!on && has) L.m = L.m.filter(x => x !== id);
   const box = $(`[data-mis="${id}"]`); if (box) box.checked = on;
   saveT(); misProg();
-  if (L.m.length === 6 && before < 6) { confetti(); toast("ครบ 6/6 วันนี้ชนะแล้ว"); }
-  else if (L.m.length === 3 && before < 3) toast("วันนี้นับ streak แล้ว");
+  if (L.m.length === 6 && before < 6) { confetti(); toast("ครบ 6/6 วันนี้สมบูรณ์"); }
+  else if (L.m.length === 3 && before < 3) toast("วันนี้นับเป็นวันฝึกแล้ว");
 }
 
 /* focus timer */
 const FT = { run: false, end: 0, left: T.pre * 60, total: T.pre * 60, iv: 0 };
 const BASE_TITLE = document.title;
+let PTITLE = BASE_TITLE;
 function ftDraw() {
   const t = $("#ftime"); if (!t) return;
   const s = Math.max(0, Math.ceil(FT.left));
@@ -547,7 +572,7 @@ function ftDraw() {
   const f = T.log[TODAYK] ? T.log[TODAYK].f : 0;
   let wk = 0; for (let i = 0; i < 7; i++) { const k = dkey(addD(TODAY, -i)); wk += T.log[k] ? T.log[k].f : 0; }
   $("#fsum").textContent = `วันนี้โฟกัสแล้ว ${f} นาที · 7 วันล่าสุด ${wk} นาที`;
-  document.title = FT.run ? `${t.textContent} · โฟกัส` : BASE_TITLE;
+  document.title = FT.run ? `${t.textContent} · โฟกัส` : PTITLE;
 }
 function addFocus(m) { const L = T.log[TODAYK] || (T.log[TODAYK] = { m: [], f: 0 }); L.f = Math.min(1440, L.f + m); saveT(); misProg(); }
 function ftTick() { FT.left = (FT.end - Date.now()) / 1000; if (FT.left <= 0) { ftDone(); return; } ftDraw(); }
@@ -568,28 +593,28 @@ function ftStop() {
 /* ---------- daily drill ---------- */
 function drillSet() {
   const o = dayNum + T.dr.off;
-  return SECS.map(s => { const a = TR.drill[s]; return a[((o % a.length) + a.length) % a.length]; });
+  return DS.map(s => { const a = TR.drill[s]; return a[((o % a.length) + a.length) % a.length]; });
 }
 function qCard(it) {
   const s = QI[it.id].s, ans = T.dr.a[it.id], done = ans !== undefined, ok = ans === it.a;
   return `<article class="qz${done ? (ok ? " right" : " wrong") : ""}" data-qid="${it.id}" aria-labelledby="qh-${it.id}">
     <p class="qtag ${s}">${SLAB[s]}</p>
     ${it.p ? `<p class="psg">${esc(TR.drill.passages[it.p])}</p>` : ""}
-    <h3 id="qh-${it.id}"${s === "e" ? ' lang="en"' : ""}>${esc(it.t)}</h3>
-    <div class="ch" role="group" aria-label="ตัวเลือก">${it.c.map((c, i) => `<button type="button" data-ans="${i}"${done ? " disabled" : ""} class="${done ? (i === it.a ? "ok" : i === ans ? "no" : "") : ""}"${s === "e" ? ' lang="en"' : ""}><span aria-hidden="true">${i + 1}</span>${esc(c)}${done && i === it.a ? `<em class="sr"> (คำตอบที่ถูก)</em>` : done && i === ans ? `<em class="sr"> (คำตอบของคุณ)</em>` : ""}</button>`).join("")}</div>
+    <h3 id="qh-${it.id}"${s === "e" || s === "t" ? ' lang="en"' : ""}>${esc(it.t)}</h3>
+    <div class="ch" role="group" aria-label="ตัวเลือก">${it.c.map((c, i) => `<button type="button" data-ans="${i}"${done ? " disabled" : ""} class="${done ? (i === it.a ? "ok" : i === ans ? "no" : "") : ""}"${s === "e" || s === "t" ? ' lang="en"' : ""}><span aria-hidden="true">${i + 1}</span>${esc(c)}${done && i === it.a ? `<em class="sr"> (คำตอบที่ถูก)</em>` : done && i === ans ? `<em class="sr"> (คำตอบของคุณ)</em>` : ""}</button>`).join("")}</div>
     <p class="qx" tabindex="-1" aria-live="polite">${done ? `<b>${ok ? "ถูกต้อง" : `ยังไม่ใช่ คำตอบคือข้อ ${it.a + 1}`}</b> ${esc(it.x)}` : ""}</p>
   </article>`;
 }
 function drillStats() {
   const el = $("#dstat"); if (!el) return;
-  el.innerHTML = SECS.map(s => { const [r, t] = T.st[s]; return `<span><b>${SLAB[s]}</b> ${t ? `${r}/${t} ข้อ (${Math.round(r / t * 100)}%)` : "ยังไม่มี"}</span>`; }).join("");
+  el.innerHTML = DS.map(s => { const [r, t] = T.st[s]; return `<span><b>${SLAB[s]}</b> ${t ? `${r}/${t} ข้อ (${Math.round(r / t * 100)}%)` : "ยังไม่มี"}</span>`; }).join("");
 }
 function drill() {
-  return `<section class="sec tint" id="t-drill" aria-labelledby="t-drill-h"><div class="wrap">
-    ${head("t-drill", "Daily drill", "โจทย์ประจำวัน 3 ข้อ", "ด้านละ 1 ข้อ เปลี่ยนชุดทุกวัน ตอบแล้วจะเห็นเฉลยพร้อมวิธีคิด ทุกข้อเว็บนี้แต่งเองตามแนวตัวอย่างข้อสอบทางการ ไม่ใช่ข้อสอบจริง")}
+  return `<section class="sec" id="t-drill" aria-labelledby="t-drill-h"><div class="wrap">
+    ${head("t-drill", "Daily drill", "โจทย์ประจำวัน 4 ข้อ", "FORWARD ส่วนละ 1 ข้อ และแนว TU-GET อีก 1 ข้อ เปลี่ยนชุดทุกวัน ตอบแล้วจะเห็นเฉลยพร้อมวิธีคิด ทุกข้อเว็บนี้แต่งขึ้นเองตามแนวตัวอย่างทางการ ไม่ใช่ข้อสอบจริง")}
     <div class="dtools"><p class="dstat" id="dstat" aria-live="polite"></p><button type="button" class="btn line" id="dnew">${icon("shuffle")}ขอชุดใหม่</button></div>
     <div class="qgrid" id="qgrid">${drillSet().map(qCard).join("")}</div>
-    <p class="note" style="margin-top:16px">${icon("info")}<span>ตัวอย่างข้อสอบทางการพร้อมเฉลยอยู่ที่ ${ext(TR.forward.links[0][1], "forward.tbs.tu.ac.th")} ทำแบบจับเวลาจริงสัก 1 ครั้ง แล้วลงคะแนนในบันทึก Mock ด้านล่าง</span></p>
+    <p class="note" style="margin-top:16px">${icon("info")}<span>ตัวอย่างข้อสอบทางการพร้อมเฉลยอยู่ที่ ${ext(TR.forward.links[0][1], "forward.tbs.tu.ac.th")} ทำแบบจับเวลาจริงอย่างน้อย 1 ครั้ง แล้วบันทึกคะแนนใน<a href="#t-mock">หน้าติดตามผล</a></span></p>
     ${ssCard()}
   </div></section>`;
 }
@@ -598,8 +623,8 @@ function ssCard() {
   return `<div class="ss">
       <div class="ss-l">
         <p class="ss-k">${icon("bolt", "ic xs")}${esc(s.name)} · ${esc(s.th)}</p>
-        <h3>3 ข้อยังไม่พอ? ไปซ้อมต่อในคลังข้อสอบ</h3>
-        <p>ปุ่มนี้พาไปเว็บ ${esc(s.name)} ตัวจริง คลังข้อสอบอัปเดตที่นั่นที่เดียว เปิดเมื่อไรก็เจอเวอร์ชันล่าสุด</p>
+        <h3>ต้องการฝึกเพิ่ม? ไปต่อที่คลังข้อสอบ</h3>
+        <p>ลิงก์นี้พาไปยังเว็บ ${esc(s.name)} โดยตรง คลังข้อสอบอัปเดตที่นั่นที่เดียว เปิดเมื่อใดก็พบเวอร์ชันล่าสุด</p>
         <a class="btn hot" href="${u}" target="_blank" rel="noopener">เปิด ${esc(s.name)}${icon("ext", "ic xs")}<span class="sr"> (เปิดแท็บใหม่)</span></a>
       </div>
       <ul class="ss-r">${s.links.map(([h, t, d]) => `<li><a href="${esc(s.url + h)}" target="_blank" rel="noopener"><b>${esc(t)}${icon("ext", "ic xs")}</b><span>${esc(d)}</span></a></li>`).join("")}</ul>
@@ -617,7 +642,7 @@ function answer(btn) {
   const set = drillSet();
   if (set.every(x => T.dr.a[x.id] !== undefined)) {
     setM("m5", true);
-    if (set.every(x => T.dr.a[x.id] === x.a)) { confetti(90); toast("ถูกครบ 3 ข้อ"); }
+    if (set.every(x => T.dr.a[x.id] === x.a)) { confetti(90); toast("ถูกครบ 4 ข้อ"); }
   }
 }
 
@@ -625,7 +650,7 @@ function answer(btn) {
 function forward() {
   const F = TR.forward, last = T.mocks[T.mocks.length - 1] || { q: 20, l: 20, e: 20 };
   return `<section class="sec" id="t-forward" aria-labelledby="t-forward-h"><div class="wrap">
-    ${head("t-forward", "Know the test", "รู้จักสนาม FORWARD", `${esc(F.full)} จัดโดย${esc(F.by)} ใช้ยื่น BBM ได้ทั้งสองรอบ`)}
+    ${head("t-forward", "Know the test", "โครงสร้างข้อสอบ FORWARD", `${esc(F.full)} จัดโดย${esc(F.by)} ใช้ยื่น BBM ได้ทั้งสองรอบ`)}
     <div class="fparts">${F.parts.map(p => `<article class="fpart ${p.id}" style="--w:${p.w}">
       <div class="fp-w"><b class="num">${p.w}%</b><span>น้ำหนักใน BBM</span></div>
       <h3>${esc(p.th)}<small lang="en">${esc(p.en)}</small></h3>
@@ -648,13 +673,12 @@ function forward() {
         <p id="sgap" aria-live="polite"></p>
       </div>
     </div>
-    <p class="note" style="margin-top:14px">${icon("info")}<span>สูตร: (Quant ÷ 30 × 45) + (Qual ÷ 30 × 25) + (English ÷ 30 × 30) คิดแบบง่ายว่าทุกข้อในด้านเดียวกันมีค่าเท่ากัน ศูนย์สอบอาจแปลงคะแนนต่างจากนี้ จึงใช้ดูทิศทางเท่านั้น ส่วนทุนไม่มีคะแนนขั้นต่ำประกาศไว้ ให้ผู้ที่ได้คะแนนสูงสุด</span></p>
+    <p class="note" style="margin-top:14px">${icon("info")}<span>สูตร: (Quant ÷ 30 × 45) + (Qual ÷ 30 × 25) + (English ÷ 30 × 30) คิดแบบง่ายว่าทุกข้อในด้านเดียวกันมีค่าเท่ากัน ศูนย์สอบอาจแปลงคะแนนต่างจากนี้ จึงใช้ดูแนวโน้มเท่านั้น ส่วนทุนไม่มีคะแนนขั้นต่ำประกาศไว้ ให้ผู้ที่ได้คะแนนสูงสุด</span></p>
     <div class="g2" style="margin-top:20px">
       <div class="panel"><h3>สิ่งที่ต้องรู้ก่อนสมัครสอบ</h3><dl class="kv2">${F.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
       <div class="stack-gap">
         <div class="panel"><h3>ลิงก์ทางการ</h3><ul class="src">${F.links.map(([l, u]) => `<li>${ext(u, l)}</li>`).join("")}</ul><p style="margin-top:12px;font-size:14.5px;color:var(--ink2)">${esc(F.contact)}</p></div>
-        <p class="note warn">${icon("info")}<span>${esc(F.hearsay)}</span></p>
-        <p class="note">${icon("info")}<span>${esc(F.noPenalty)}</span></p>
+        <p class="note">${icon("info")}<span>วันสอบ ค่าสมัคร และวิธีคิดคะแนนอย่างละเอียดของปี 2571 ยังไม่มีประกาศทางการ เว็บนี้จึงไม่ระบุตัวเลขเหล่านั้น</span></p>
       </div>
     </div>
   </div></section>`;
@@ -676,7 +700,7 @@ function simDraw() {
     for (const s of ["q", "e", "l"]) { if (r <= 1e-9) break; const n = Math.min(30 - v[s], Math.ceil(r / PER[s] - 1e-9)); if (n > 0) { add.push(`${SLAB[s]} +${n}`); r -= n * PER[s]; } }
     plan = r > 1e-9 ? "เป้านี้สูงเกินกว่าที่จะเพิ่มได้จากคะแนนตอนนี้" : `ใช้ข้อน้อยที่สุด: ${add.join(", ")} (เริ่มจาก Quant เพราะได้ข้อละ 1.5)`;
   }
-  $("#sgap").innerHTML = g <= 0 ? `<b>ถึงเป้าแล้ว</b> ทุนให้คนที่คะแนนสูงสุด ถ้ายังมีแรง ดันต่อได้อีก`
+  $("#sgap").innerHTML = g <= 0 ? `<b>ถึงเป้าแล้ว</b> ทุนให้ผู้ที่ได้คะแนนสูงสุด หากยังมีเวลา ควรเพิ่มคะแนนต่อ`
     : `<b>ขาดอีก ${f1(g)} คะแนน</b> ${opts.length ? `เพิ่มด้านเดียว: ${opts.join(" หรือ ")}` : plan}`;
   saveT();
 }
@@ -685,15 +709,15 @@ function simDraw() {
 function road() {
   const a = AY(), mY = d => `${MO[d.getMonth()]} ${be(d)}`;
   const at = o => o && new Date(a + o[0], o[1] - 1, o[2]);
-  return `<section class="sec tint" id="t-road" aria-labelledby="t-road-h"><div class="wrap">
-    ${head("t-road", "Road to BBM", `แผนของ Dek${esc(T.co)} ถึงวันยื่น`, "แบ่งเป็น 6 ช่วง วันที่ทั้งหมดประมาณจากรอบรับสมัคร 2570 รอบของรุ่นนายอาจเลื่อนได้ เมื่อมีประกาศจริงให้ยึดประกาศ")}
+  return `<section class="sec" id="t-road" aria-labelledby="t-road-h"><div class="wrap">
+    ${head("t-road", "Road to BBM", "6 ช่วงของ Dek72 ถึงวันยื่น", "ช่วงเวลาทั้งหมดคาดการณ์จากรอบรับสมัคร 2570 รอบของ Dek72 อาจเลื่อนได้ เมื่อมีประกาศจริงให้ยึดประกาศเป็นหลัก")}
     <ol class="road">${TR.phases.map(p => {
       const f = at(p.from), t = at(p.to), st = t < TODAY ? "done" : (!f || f <= TODAY) ? "now" : "next";
       let prog = "";
       if (st === "now" && f) prog = `<div class="ph-p" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, days(f, TODAY) / days(f, t) * 100)).toFixed(0)}%"></i></div>`;
       return `<li class="ph ${st}">
         <div class="ph-d"><b lang="en">${esc(p.en)}</b><span>${f ? `${mY(f)} – ${mY(t)}` : `ถึง ${mY(t)}`}</span></div>
-        <div class="ph-b"><h3>${esc(p.th)}${st === "now" ? `<span class="here">คุณอยู่ตรงนี้</span>` : st === "done" ? `<span class="pd">ผ่านช่วงนี้แล้ว</span>` : ""}</h3>${prog}<ul class="ul">${p.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+        <div class="ph-b"><h3>${esc(p.th)}${st === "now" ? `<span class="here">ช่วงปัจจุบัน</span>` : st === "done" ? `<span class="pd">ผ่านช่วงนี้แล้ว</span>` : ""}</h3>${prog}<ul class="ul">${p.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
       </li>`; }).join("")}</ol>
   </div></section>`;
 }
@@ -701,7 +725,7 @@ function road() {
 /* ---------- mock log ---------- */
 function mock() {
   return `<section class="sec" id="t-mock" aria-labelledby="t-mock-h"><div class="wrap">
-    ${head("t-mock", "Mock log", "บันทึกคะแนน Mock", "ลงคะแนนทุกครั้งที่ทำชุดเต็มด้านละ 30 ข้อ เว็บจะคิดคะแนนถ่วงน้ำหนักแบบ BBM และวาดกราฟให้เห็นว่าเข้าใกล้เป้าแค่ไหน")}
+    ${head("t-mock", "FORWARD mock log", "บันทึกคะแนน Mock FORWARD", "บันทึกทุกครั้งที่ทำชุดเต็มส่วนละ 30 ข้อ ระบบคำนวณคะแนนถ่วงน้ำหนักแบบ BBM และแสดงกราฟเทียบกับเป้าหมาย")}
     <div class="mock">
       <form class="panel mform" id="mform" novalidate>
         <h3>เพิ่มคะแนนครั้งใหม่</h3>
@@ -715,9 +739,9 @@ function mock() {
         <div class="chart" id="chart"></div>
         <div class="tip" id="ctip" hidden></div>
         <ul class="mtips">
-          <li><b>จับเวลาจริง</b> ด้านละ 40 นาที ทำ 3 ด้านต่อกันเหมือนวันสอบ ใช้ ${ext(D.seesolo.url + "#/forward", "Full Mock ใน Seesolo")} ได้</li>
-          <li><b>ตรวจแล้วจดข้อผิด</b> แยกว่าไม่รู้ อ่านพลาด หรือเวลาไม่พอ</li>
-          <li><b>ทุก 2 สัปดาห์</b> พอให้เห็นพัฒนาการ ไม่ถี่จนไม่มีเวลาซ่อมจุดอ่อน</li>
+          <li><b>จับเวลาจริง</b> ส่วนละ 40 นาที ทำ 3 ส่วนต่อเนื่องเหมือนวันสอบ ใช้ ${ext(D.seesolo.url + "#/forward", "Full Mock ใน Seesolo")} ได้</li>
+          <li><b>ตรวจแล้วจดข้อผิด</b> แยกสาเหตุ: ไม่รู้ อ่านพลาด หรือเวลาไม่พอ</li>
+          <li><b>ทุก 2 สัปดาห์</b> เพียงพอให้เห็นพัฒนาการ และมีเวลาแก้จุดอ่อนระหว่างครั้ง</li>
         </ul>
       </div>
     </div>
@@ -728,7 +752,7 @@ function mockDraw() {
   const el = $("#chart"); if (!el) return;
   const M = T.mocks, tab = $("#mtab"), dl = $("#mdelta");
   if (!M.length) {
-    el.innerHTML = `<p class="empty">ยังไม่มีคะแนน ลองทำตัวอย่างข้อสอบทางการแบบจับเวลา แล้วลงคะแนนครั้งแรก</p>`;
+    el.innerHTML = `<p class="empty">ยังไม่มีคะแนน เริ่มจากทำตัวอย่างข้อสอบทางการแบบจับเวลา แล้วบันทึกคะแนนครั้งแรก</p>`;
     tab.innerHTML = ""; dl.textContent = ""; tab.closest(".tbl-wrap").hidden = true; return;
   }
   tab.closest(".tbl-wrap").hidden = false;
@@ -792,14 +816,14 @@ function mockAdd(e) {
 const TQ = { i: dayNum % TR.talk.qs.length, run: false, end: 0, total: 60, iv: 0 };
 function talk() {
   const [cat, q] = TR.talk.qs[TQ.i];
-  return `<section class="sec tint" id="t-talk" aria-labelledby="t-talk-h"><div class="wrap">
-    ${head("t-talk", "Interview practice", "ซ้อมสัมภาษณ์ภาษาอังกฤษ", "สัมภาษณ์ BBM เป็นภาษาอังกฤษ ไม่ผ่านสัมภาษณ์ คะแนนสอบจะไม่ถูกพิจารณา คำถามชุดนี้เว็บนี้แต่งจากแนวที่พบบ่อย ไม่ใช่คำถามจริงของโครงการ")}
+  return `<section class="sec" id="t-talk" aria-labelledby="t-talk-h"><div class="wrap">
+    ${head("t-talk", "Interview practice", "ซ้อมสัมภาษณ์ภาษาอังกฤษ", "การสัมภาษณ์ BBM เป็นภาษาอังกฤษ หากไม่ผ่าน คะแนนสอบจะไม่ถูกนำมาพิจารณา คำถามชุดนี้เว็บนี้รวบรวมจากแนวที่พบบ่อย ไม่ใช่คำถามจริงของโครงการ")}
     <div class="talk">
       <div class="panel tq">
         <p class="qtag e" id="tcat" lang="en">${esc(cat)}</p>
         <p class="tqq" id="tqq" lang="en" aria-live="polite">${esc(q)}</p>
         <div class="row"><button type="button" class="btn pri" id="tnext">${icon("shuffle")}สุ่มคำถาม</button><button type="button" class="btn line" data-tt="60">${icon("mic")}พูด 60 วิ</button><button type="button" class="btn line" data-tt="90">${icon("mic")}พูด 90 วิ</button></div>
-        <div class="tt"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" id="tring" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="0"/></svg><output id="ttime" class="num">01:00</output><span id="tmsg">กดพูด แล้วตอบออกเสียงจริง อัดเสียงไว้ฟังทีหลังยิ่งดี</span></div>
+        <div class="tt"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" id="tring" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="0"/></svg><output id="ttime" class="num">01:00</output><span id="tmsg">กดเริ่มพูด แล้วตอบออกเสียงจริง หากอัดเสียงไว้ฟังทบทวนจะยิ่งดี</span></div>
       </div>
       <div class="tips">${TR.talk.tips.map(([h, d]) => `<div><b>${esc(h)}</b><span>${esc(d)}</span></div>`).join("")}</div>
     </div>
@@ -820,18 +844,22 @@ function ttStart(sec) {
 
 /* ---------- small details ---------- */
 function kit() {
-  const a = AY();
   return `<section class="sec" id="t-kit" aria-labelledby="t-kit-h"><div class="wrap">
-    ${head("t-kit", "Small details, big difference", "รายละเอียดเล็กๆ ที่ตัดสินผล", "เรื่องที่อยู่ในประกาศแต่คนมักอ่านข้าม")}
+    ${head("t-kit", "Small details, big difference", "รายละเอียดที่มีผลต่อการคัดเลือก", "เรื่องที่อยู่ในประกาศ แต่ผู้สมัครมักอ่านข้าม")}
     <div class="det">${TR.details.map(([h, d]) => `<div><b>${esc(h)}</b><p>${esc(d)}</p></div>`).join("")}</div>
-    <div class="g2" style="margin-top:20px">
-      <div class="panel"><h3>เตรียมของวันสอบ FORWARD</h3><ul class="ul">${TR.dayKit.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
-      <div class="panel"><h3>ช่วงสอบภาษาอังกฤษของ Dek${esc(T.co)}</h3>
-        <p>ผลสอบต้องอายุไม่เกิน 2 ปีนับถึงวันสมัคร ถ้ายื่นรอบ Inter Portfolio 1 ช่วง ธ.ค. ${a + 543} ผลที่สอบหลัง ธ.ค. ${a - 2 + 543} จะยังใช้ได้</p>
+  </div></section>`;
+}
+function fDay() {
+  return `<section class="sec" id="f-day" aria-labelledby="f-day-h"><div class="wrap">
+    ${head("f-day", "Test day", "เตรียมตัววันสอบ FORWARD")}
+    <div class="g2">
+      <div class="panel"><h3>สิ่งที่ต้องเตรียม</h3><ul class="ul">${TR.dayKit.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+      <div class="panel"><h3>ปีที่ต้องสอบสำหรับ Dek72 <em class="badge est sm">คาดการณ์</em></h3>
+        <p>รอบ 2570 รับเฉพาะผล FORWARD ที่สอบในปี 2569 หากรอบของ Dek72 ใช้กติกาเดียวกัน ผลที่ใช้ยื่นต้องสอบในปี 2571 (ช่วง ม.6)</p>
         <ul class="ul" style="margin-top:12px;font-size:15px">
-          <li>ช่วงที่เหมาะสอบครั้งแรก: ต.ค. ${a - 1 + 543} – มี.ค. ${a + 543} ยังเหลือเวลาสอบแก้ก่อนยื่น</li>
-          <li>ขั้นต่ำ: IELTS 6.0 (ทุกพาร์ท 5.5) หรือ TOEFL iBT 80 หรือ TU-GET PBT 550 / CBT 80</li>
-          <li>ขั้นต่ำคือแค่ผ่านเกณฑ์ ส่วน English ใน FORWARD มีน้ำหนัก 30% ฝึกอังกฤษจึงได้สองต่อ</li>
+          <li>ผลที่สอบในปี 2570 ใช้ซ้อมสนามจริงได้ แต่ไม่น่าจะใช้ยื่นได้</li>
+          <li>ทุกส่วนต้องทำได้ดีในการสอบครั้งเดียวกัน</li>
+          <li>ติดตามประกาศรอบสอบที่ forward.tbs.tu.ac.th</li>
         </ul></div>
     </div>
   </div></section>`;
@@ -839,8 +867,8 @@ function kit() {
 
 /* ---------- backup + restore ---------- */
 function backup() {
-  return `<section class="sec tint" id="t-data" aria-labelledby="t-data-h"><div class="wrap">
-    ${head("t-data", "Backup", "สำรองและกู้ข้อมูล", "ข้อมูลการฝึกอยู่ในเบราว์เซอร์นี้เท่านั้น ถ้าเปลี่ยนเครื่อง ล้างประวัติ หรือเปิดโหมดไม่ระบุตัวตน ข้อมูลหายหมด สำรองเป็นไฟล์ไว้สัปดาห์ละครั้ง")}
+  return `<section class="sec" id="t-data" aria-labelledby="t-data-h"><div class="wrap">
+    ${head("t-data", "Backup", "สำรองและกู้ข้อมูล", "ข้อมูลการฝึกอยู่ในเบราว์เซอร์นี้เท่านั้น หากเปลี่ยนเครื่อง ล้างประวัติ หรือใช้โหมดไม่ระบุตัวตน ข้อมูลจะหายทั้งหมด ควรสำรองเป็นไฟล์สัปดาห์ละครั้ง")}
     <div class="g2 bk">
       <div class="panel">
         <h3>${icon("download")}สำรองข้อมูล</h3>
@@ -870,7 +898,7 @@ const BK = { p: null };
 const bkFacts = (t, s) => {
   const days = Object.values(t.log).filter(v => v.m.length >= 3).length;
   const fm = Object.values(t.log).reduce((a, v) => a + v.f, 0);
-  return `Dek${t.co} · ฝึกครบเกณฑ์ ${days} วัน · โฟกัส ${f1(fm / 60)} ชม. · Mock ${t.mocks.length} ครั้ง · เช็กลิสต์ ${Object.keys(s.ck).length}/${D.checklist.length}`;
+  return `ฝึกครบเกณฑ์ ${days} วัน · โฟกัส ${f1(fm / 60)} ชม. · Mock ${t.mocks.length} ครั้ง · TU-GET ${t.tg.length} ครั้ง · เช็กลิสต์ ${Object.keys(s.ck).length}/${D.checklist.length}`;
 };
 const ago = k => { const n = Math.round((TODAY - pkey(k)) / 864e5); return n <= 0 ? "วันนี้" : n === 1 ? "เมื่อวาน" : `${n} วันก่อน`; };
 function bkDraw() {
@@ -881,8 +909,8 @@ function bkDraw() {
   l.classList.toggle("due", !T.bk || (TODAY - pkey(T.bk)) / 864e5 >= 7);
 }
 function bkText() {
-  const t = { ...T }; delete t.view;
-  return JSON.stringify({ app: "bbm-guide", v: 1, at: new Date().toISOString(), train: t, guide: { g: S.g, ck: S.ck, nat: S.nat, co: S.co, su: S.su } });
+  const t = { ...T };
+  return JSON.stringify({ app: "bbm-guide", v: 2, at: new Date().toISOString(), train: t, guide: { g: S.g, ck: S.ck, nat: S.nat, co: S.co, su: S.su } });
 }
 function bkMark() { T.bk = dkey(new Date()); saveT(); bkDraw(); }
 function bkDownload() {
@@ -916,10 +944,9 @@ function bkRead(txt) {
 function bkApply() {
   if (!BK.p) return;
   const { t, s } = BK.p; BK.p = null;
-  Object.assign(T, t, { view: "train" }); Object.assign(S, s);
+  Object.assign(T, t); Object.assign(S, s);
   saveT(); save();
-  render(); setView("train", false); spy();
-  const sec = $("#t-data"); if (sec) sec.scrollIntoView({ block: "start" });
+  render(); CUR = null; show("track", $("#t-data"));
   $("#bkmsg").textContent = "กู้ข้อมูลเรียบร้อย";
   toast("กู้ข้อมูลแล้ว"); confetti(90);
 }
@@ -986,47 +1013,356 @@ function tick() {
 }
 function tickCtl() {
   clearInterval(TKI);
-  if (V === "train" && !document.hidden) { tick(); TKI = setInterval(tick, 1000); }
+  if (CUR === "train" && !document.hidden) { tick(); TKI = setInterval(tick, 1000); }
 }
 
 /* =====================================================================
-   RENDER + EVENTS
+   NEW PAGES: TU-GET, Dek72 plan, money, tips, TU-GET log
    ===================================================================== */
-let V = "guide";
-const guideHTML = () => hero() + about() + curriculum() + week() + careers() + compare() + admissions() + board() + checklist() + fees() + scholarship() + life() + faq() + contact();
-const trainHTML = () => tHero() + today() + drill() + band(0) + forward() + road() + band(7) + mock() + talk() + band(14) + kit() + backup();
-function heatEnd() { const w = $(".heat-wrap"); if (w) w.scrollLeft = w.scrollWidth; }
-function trainAfter() {
-  misProg(); ftDraw(); drillStats(); simDraw(); mockDraw(); tick(); heatEnd(); bkDraw();
-  reveal($("#v-train"));
-  if (V === "train") $$("#v-train [data-count]").forEach(countUp);
+const B = (k, sm) => `<em class="badge ${k}${sm ? " sm" : ""}">${{ ok: "ประกาศแล้ว", est: "คาดการณ์", op: "ความเห็นของเว็บนี้" }[k]}</em>`;
+const KV = rows => `<dl class="kv2">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+
+/* ---------- TU-GET ---------- */
+function tgOver() {
+  const G = D.tuget;
+  return `<section class="sec" id="g-over" aria-labelledby="g-over-h"><div class="wrap">
+    ${head("g-over", G.full, "TU-GET คืออะไร และใช้กับ BBM อย่างไร", `จัดสอบโดย${esc(G.by)} BBM ใช้เป็นเกณฑ์ภาษาอังกฤษขั้นต่ำ ไม่มีค่าน้ำหนักในการจัดอันดับ`)}
+    <div class="gate">
+      <div class="gate-c"><span>TU-GET PBT</span><b class="num">550</b><small>จาก 1,000 คะแนน</small></div>
+      <div class="gate-c alt"><span>TU-GET CBT</span><b class="num">80</b><small>จาก 120 คะแนน</small></div>
+      <div class="gate-t"><h3>เกณฑ์ขั้นต่ำของ BBM ${B("ok", 1)}</h3>
+        <p>ตามประกาศรับสมัครปีการศึกษา 2570 ผู้สมัครต้องมีผลอย่างใดอย่างหนึ่ง ได้ตามเกณฑ์แล้วถือว่าผ่าน คะแนนที่สูงกว่าเกณฑ์ไม่ช่วยเรื่องอันดับ เพราะอันดับคิดจาก FORWARD</p>
+        <p class="gate-s">ผลต้องมีอายุไม่เกิน 2 ปีนับถึงวันสมัคร · อัปโหลดใบรายงานผลเข้าระบบรับสมัคร ไม่ต้องส่งต้นฉบับ</p></div>
+    </div>
+    <div class="g4 facts4">${G.facts.map(([k, v]) => `<div class="panel"><h3>${esc(k)}</h3><p>${esc(v)}</p></div>`).join("")}</div>
+  </div></section>`;
 }
+function tgCmp() {
+  const G = D.tuget, P = G.pbt, C = G.cbt;
+  const rows = [
+    ["รูปแบบ", "กระดาษ ปรนัย 4 ตัวเลือก 100 ข้อ", "คอมพิวเตอร์ 4 ทักษะ"],
+    ["ทักษะที่วัด", "Structure, Vocabulary, Reading", "Reading, Listening, Speaking, Writing"],
+    ["คะแนนเต็ม", money(P.max), String(C.max)],
+    ["เกณฑ์ BBM", String(P.bbm), String(C.bbm)],
+    ["ค่าสอบ", `${money(P.fee)} บาท (ล่าช้า ${money(P.late)})`, `${money(C.fee)} บาท (ล่าช้า ${money(C.late)})`],
+    ["สนามสอบ", "4 ศูนย์: รังสิต ท่าพระจันทร์ ลำปาง พัทยา", "ศูนย์รังสิตเท่านั้น รอบละ 90 ที่นั่ง"],
+    ["ประกาศผล", "ประมาณ 5–7 วัน", "ประมาณ 15 วัน"]
+  ];
+  return `<section class="sec" id="g-cmp" aria-labelledby="g-cmp-h"><div class="wrap">
+    ${head("g-cmp", "PBT vs CBT", "เลือกสอบแบบไหนดี", "ข้อมูลจากเว็บสถาบันภาษา มธ. ตรวจสอบเมื่อ 11 ธ.ค. 2569")}
+    <div class="cmp2">
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="ตารางเทียบ PBT กับ CBT"><table class="vs"><thead><tr><th scope="col">หัวข้อ</th><th scope="col" class="pick">PBT <em class="badge ok sm">แนะนำ</em></th><th scope="col">CBT</th></tr></thead>
+        <tbody>${rows.map(([k, a, b]) => `<tr><th scope="row">${esc(k)}</th><td class="pick">${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="panel rec"><h3>เหตุผลที่เว็บนี้แนะนำ PBT ${B("op", 1)}</h3>
+        <ul class="why4">${G.why.map(([h, d]) => `<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join("")}</ul>
+        <p class="note">${icon("info")}<span>${esc(G.cbtNote)}</span></p></div>
+    </div>
+  </div></section>`;
+}
+function tgPbt() {
+  const P = D.tuget.pbt;
+  return `<section class="sec" id="g-pbt" aria-labelledby="g-pbt-h"><div class="wrap">
+    ${head("g-pbt", "Paper-based test · 1,000 points", "TU-GET PBT: โครงสร้างและเป้า 550")}
+    <div class="pbar" role="img" aria-label="สัดส่วนคะแนน PBT: Structure 250 Vocabulary 250 Reading 500">${P.parts.map(([n, q, pt], i) => `<div class="s${i}" style="flex:${pt}"><b>${esc(n)}</b><span>${q} ข้อ · ${pt} คะแนน</span></div>`).join("")}</div>
+    <div class="g3 pparts">${P.parts.map(([n, q, pt, d]) => `<div class="panel"><h3>${esc(n)}</h3><p class="pp-m">${q} ข้อ · ${pt} คะแนน</p><p>${esc(d)}</p></div>`).join("")}</div>
+    <div class="panel tsim">
+      <div class="sim-in">
+        <h3>จำลองคะแนน PBT</h3>
+        <p class="tsim-s">คิดข้อละ 10 คะแนนตามสัดส่วนในตารางของสถาบันภาษา (250 คะแนน ÷ 25 ข้อ) ผลจริงอาจคำนวณต่างจากนี้ ใช้ดูแนวโน้มเท่านั้น</p>
+        ${P.parts.map(([n, q], i) => `<label class="rg"><span>${esc(n)} <output id="go-${i}">${Math.round(q * .55)}</output><small>/${q} ข้อ</small></span><input type="range" id="gr-${i}" min="0" max="${q}" step="1" value="${Math.round(q * .55)}" data-tgsim></label>`).join("")}
+      </div>
+      <div class="sim-out">
+        <p>คะแนนโดยประมาณ</p>
+        <b class="num" id="gsum">0</b><span class="of">/ 1,000</span>
+        <div class="sbar" aria-hidden="true"><i id="gbar"></i><em style="left:55%"></em></div>
+        <p id="ggap" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:20px">
+      <div class="panel"><h3>ข้อมูลการสอบ ${B("ok", 1)}</h3>${KV(P.info)}</div>
+      <div class="stack-gap">
+        <div class="panel"><h3>กติกาที่ควรรู้</h3><ul class="ul">${P.rules.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+        <div class="panel"><h3>สิ่งที่ต้องนำไป</h3><ul class="ul">${P.kit.map(t => `<li>${esc(t)}</li>`).join("")}</ul><p class="pp-s">${esc(P.sample)}</p></div>
+      </div>
+    </div>
+  </div></section>`;
+}
+function tgSim() {
+  const P = D.tuget.pbt.parts;
+  const v = P.map((_, i) => +$(`#gr-${i}`).value);
+  v.forEach((n, i) => { $(`#go-${i}`).textContent = n; });
+  const sum = v.reduce((a, n) => a + n * 10, 0), gap = 550 - sum;
+  $("#gsum").textContent = money(sum);
+  $("#gbar").style.width = `${sum / 10}%`;
+  $("#ggap").innerHTML = gap <= 0 ? `<b>ผ่านเกณฑ์ BBM</b> เกิน 550 มา ${gap ? money(-gap) : 0} คะแนน`
+    : `<b>ขาดอีก ${money(gap)} คะแนน</b> เท่ากับตอบถูกเพิ่มประมาณ ${Math.ceil(gap / 10)} ข้อ`;
+}
+function tgCbt() {
+  const C = D.tuget.cbt, at = v => Math.min(100, v / 120 * 100);
+  return `<section class="sec" id="g-cbt" aria-labelledby="g-cbt-h"><div class="wrap">
+    ${head("g-cbt", "Computer-based test · 120 points", "TU-GET CBT: 4 ทักษะ")}
+    <div class="g4">${C.parts.map(([n, d, pt]) => `<div class="panel"><h3>${esc(n)}</h3><p class="pp-m">${pt} คะแนน</p><p>${esc(d)}</p></div>`).join("")}</div>
+    <div class="g2" style="margin-top:20px">
+      <div class="panel"><h3>ข้อมูลการสอบ ${B("ok", 1)}</h3>${KV(C.info)}</div>
+      <div class="stack-gap">
+        <div class="panel"><h3>ระดับ CEFR ของคะแนน CBT</h3>
+          <div class="cefr" role="img" aria-label="ระดับ CEFR: A1 1–19, A2 20–32, B1 33–62, B2 63–97, C1–C2 98–120 เกณฑ์ BBM 80 อยู่ในช่วง B2">${C.cefr.map(([l, r], i) => { const [a, b] = r.split("–").map(Number); return `<div class="c${i}" style="flex:${b - a + 1}"><b>${esc(l)}</b><span>${esc(r)}</span></div>`; }).join("")}<em style="left:${at(80)}%"><span>BBM 80</span></em></div></div>
+        <div class="panel"><h3>ตารางเทียบ CBT กับ IELTS (ของสถาบันภาษา)</h3>
+          <div class="tbl-wrap" tabindex="0"><table class="mini"><thead><tr><th scope="col">CBT</th><th scope="col">IELTS</th></tr></thead><tbody>${C.ielts.map(([a, b]) => `<tr${a === "74–86" ? ' class="me"' : ""}><td>${esc(a)}</td><td class="big">${esc(b)}</td></tr>`).join("")}</tbody></table></div>
+          <p class="pp-s">แถวที่เน้นคือช่วงที่มีคะแนน 80 ซึ่งเป็นเกณฑ์ของ BBM</p></div>
+      </div>
+    </div>
+  </div></section>`;
+}
+function tgHow() {
+  const G = D.tuget;
+  return `<section class="sec" id="g-how" aria-labelledby="g-how-h"><div class="wrap">
+    ${head("g-how", "How to register", "วิธีสมัครสอบ PBT และช่วงที่เหมาะกับ Dek72")}
+    <ol class="steps6">${G.steps.map(([h, d], i) => `<li><span class="n num">${i + 1}</span><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join("")}</ol>
+    <div class="g2" style="margin-top:20px">
+      <div class="panel"><h3>ช่วงสอบที่แนะนำสำหรับ Dek72 ${B("est", 1)}</h3>
+        <ul class="ul">
+          <li><b>ครั้งแรก:</b> ปิดภาค ม.4 (มี.ค.–พ.ค. 2570) เพื่อวัดระดับ ผลช่วงนี้มีอายุถึงประมาณ มี.ค.–พ.ค. 2572</li>
+          <li><b>เป้า 550:</b> ภายใน ม.5 ภาค 2 (ก่อน มี.ค. 2571) เพื่อให้ ม.6 ทุ่มเวลากับ FORWARD</li>
+          <li><b>สอบซ้ำ:</b> มีสอบทุกเดือน จึงสอบใหม่ได้ภายใน 1–2 เดือนหากยังไม่ถึงเกณฑ์</li>
+          <li><b>ตรวจอายุผล:</b> วันสอบต้องไม่เกิน 2 ปีก่อนวันสมัครจริงของรอบ 2572</li>
+        </ul></div>
+      <div class="panel"><h3>ลิงก์ทางการและติดต่อ</h3><ul class="src">${G.links.map(([l, u]) => `<li>${ext(u, l)}</li>`).join("")}</ul><p class="pp-s">${esc(G.contact)}</p></div>
+    </div>
+  </div></section>`;
+}
+
+/* ---------- Dek72 plan ---------- */
+const TERM0 = [[2026, 12, 1], [2027, 3, 1], [2027, 5, 16], [2027, 10, 1], [2028, 5, 16], [2028, 10, 1]].map(mk);
+function terms() {
+  let cur = -1; TERM0.forEach((d, i) => { if (d <= TODAY) cur = i; });
+  return `<section class="sec" id="d-terms" aria-labelledby="d-terms-h"><div class="wrap">
+    ${head("d-terms", "Term by term", "แผนรายภาคเรียนของ Dek72", "เริ่มจาก ม.4 ภาค 2 (ธ.ค. 2569) ถึงวันยื่นจริง ช่วงเดือนเป็นค่าประมาณตามปฏิทินโรงเรียนทั่วไป")}
+    <ol class="terms">${D.dek72.terms.map((t, i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}">
+      <div class="tm-h"><span class="tm-n num">${i + 1}</span><div><b>${esc(t.t)}</b><small>${esc(t.d)}</small></div>${i === cur ? `<em class="here">ช่วงปัจจุบัน</em>` : ""}</div>
+      <p class="tm-f">${esc(t.focus)}</p>
+      <ul class="ul">${t.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></li>`).join("")}</ol>
+  </div></section>`;
+}
+function forecast() {
+  const K = D.dek72;
+  return `<section class="sec" id="d-fc" aria-labelledby="d-fc-h"><div class="wrap">
+    ${head("d-fc", "Announced vs projected", "ประกาศจริงรอบ 2570 กับค่าคาดการณ์ของ Dek72", "รอบของ Dek72 คือปีการศึกษา 2572 ยังไม่มีประกาศ ตารางนี้แยกให้เห็นว่าข้อใดยืนยันแล้ว ข้อใดเป็นการคาดการณ์ และเพราะเหตุใด")}
+    <div class="tbl-wrap fc-wrap" tabindex="0" role="region" aria-label="ตารางคาดการณ์ของ Dek72"><table class="fc">
+      <thead><tr><th scope="col">หัวข้อ</th><th scope="col">รอบ 2570 (ประกาศจริง)</th><th scope="col">Dek72 · รอบ 2572</th><th scope="col">สถานะ</th><th scope="col">เหตุผล</th></tr></thead>
+      <tbody>${K.forecast.map(([t, a, p, c, r]) => `<tr class="c-${c}"><th scope="row">${esc(t)}</th><td data-l="รอบ 2570">${esc(a)}</td><td data-l="Dek72" class="p">${esc(p)}</td><td data-l="สถานะ"><em class="badge ${c === "hi" ? "ok" : c === "mid" ? "est" : "no"} sm">${esc(K.conf[c])}</em></td><td data-l="เหตุผล" class="r">${esc(r)}</td></tr>`).join("")}</tbody></table></div>
+  </div></section>`;
+}
+function outlook() {
+  return `<section class="sec" id="d-out" aria-labelledby="d-out-h"><div class="wrap">
+    ${head("d-out", "Looking ahead", "มองอนาคตของ BBM รุ่น 4", "การประเมินของเว็บนี้จากข้อเท็จจริงที่มี ไม่ใช่ข้อมูลทางการ")}
+    <div class="outl">${D.dek72.outlook.map(([h, d], i) => `<article class="panel"><span class="ol-n num">0${i + 1}</span><h3>${esc(h)}</h3><p>${esc(d)}</p>${B("op", 1)}</article>`).join("")}</div>
+  </div></section>`;
+}
+
+/* ---------- money ---------- */
+function budget() {
+  const K = D.dek72.budget, pbt = K[0][1], app = K[2][1];
+  return `<section class="sec" id="m-budget" aria-labelledby="m-budget-h"><div class="wrap">
+    ${head("m-budget", "Testing budget", "งบค่าสอบและค่าสมัคร", "ใส่เฉพาะตัวเลขที่ประกาศไว้ ค่าสอบ FORWARD ปี 2571 ยังไม่มีประกาศทางการ จึงไม่นำมาคำนวณ")}
+    <div class="g2">
+      <div class="panel"><h3>ค่าใช้จ่ายที่ประกาศแล้ว ${B("ok", 1)}</h3>
+        <ul class="bud">${K.map(([n, v, d]) => `<li><span><b>${esc(n)}</b><small>${esc(d)}</small></span><b class="num">${money(v)} บาท</b></li>`).join("")}
+          <li class="na"><span><b>FORWARD</b><small>ยังไม่พบค่าสมัครทางการของปี 2571</small></span><b>ไม่ระบุ</b></li></ul></div>
+      <div class="panel bud-ex"><h3>ตัวอย่างแผนประหยัด ${B("op", 1)}</h3>
+        <p>TU-GET PBT 2 ครั้ง (${money(pbt)} × 2) + ค่าสมัคร BBM 1 รอบ (${money(app)})</p>
+        <b class="num">${money(pbt * 2 + app)} บาท</b>
+        <p class="pp-s">ไม่รวมค่าสอบ FORWARD และค่าเดินทาง หาก PBT ผ่าน 550 ตั้งแต่ครั้งแรก งบส่วนนี้ลดลง ${money(pbt)} บาท</p></div>
+    </div>
+  </div></section>`;
+}
+
+/* ---------- tips ---------- */
+function advice() {
+  return `<section class="sec" id="k-adv" aria-labelledby="k-adv-h"><div class="wrap">
+    ${head("k-adv", "Advice for Dek72", "คำแนะนำสำหรับ Dek72", "ข้อแนะนำของเว็บนี้ อ้างอิงจากเกณฑ์ที่ประกาศจริงของรอบ 2570")}
+    <div class="adv">${D.dek72.advice.map(([h, d], i) => `<article class="panel"><span class="ol-n num">${i + 1}</span><div><h3>${esc(h)}</h3><p>${esc(d)}</p></div></article>`).join("")}</div>
+  </div></section>`;
+}
+function quotesWall() {
+  const today = (dayNum + T.qo) % TR.quotes.length;
+  return `<section class="sec" id="k-q" aria-labelledby="k-q-h"><div class="wrap">
+    ${head("k-q", "Quotes for Dek72", "คำคมสำหรับ Dek72", `${TR.quotes.length} ประโยคสำหรับวันที่ต้องการแรงผลักดัน กรอบที่เน้นคือประโยคประจำวันนี้`)}
+    <div class="qwall">${TR.quotes.map((q, i) => `<blockquote class="${i === today ? "today" : ""}"><p>${esc(q)}</p></blockquote>`).join("")}</div>
+  </div></section>`;
+}
+
+/* ---------- TU-GET score log ---------- */
+function tgLog() {
+  return `<section class="sec" id="t-tg" aria-labelledby="t-tg-h"><div class="wrap">
+    ${head("t-tg", "TU-GET score log", "บันทึกคะแนน TU-GET PBT", "บันทึกคะแนนรายส่วนจากใบรายงานผล ระบบรวมคะแนน เทียบกับเกณฑ์ 550 และนับอายุผล 2 ปี")}
+    <div class="mock">
+      <form class="panel mform" id="gform" novalidate>
+        <h3>เพิ่มผลสอบ</h3>
+        <label class="fld"><span>วันที่สอบ</span><input type="date" id="gd" value="${TODAYK}" max="${TODAYK}" required></label>
+        ${TGP.map(([k, n, mx]) => `<label class="fld"><span>${n} (0–${mx})</span><input type="number" id="g-${k}" min="0" max="${mx}" step="1" inputmode="numeric" required></label>`).join("")}
+        <p class="merr" id="gerr" role="alert"></p>
+        <button type="submit" class="btn pri">${icon("plus")}บันทึก</button>
+      </form>
+      <div class="panel mchart">
+        <div class="mc-h"><h3>คะแนนรวม PBT</h3><p id="gdelta"></p></div>
+        <div class="chart" id="gchart"></div>
+        <ul class="mtips">
+          <li><b>อายุผล 2 ปี</b> ตารางด้านล่างแสดงวันหมดอายุของแต่ละครั้ง</li>
+          <li><b>ผ่าน 550 แล้ว</b> เก็บใบรายงานผลเป็นไฟล์ และย้ายเวลาไปที่ FORWARD</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl-wrap" tabindex="0" style="margin-top:18px"><table class="mtab" id="gtab"></table></div>
+  </div></section>`;
+}
+const tgSum = m => m.s + m.v + m.r;
+function tgDraw() {
+  const el = $("#gchart"); if (!el) return;
+  const M = T.tg, tab = $("#gtab"), dl = $("#gdelta");
+  if (!M.length) {
+    el.innerHTML = `<p class="empty">ยังไม่มีผลสอบ หลังสอบ PBT ครั้งแรก กรอกคะแนนรายส่วนจากใบรายงานผล</p>`;
+    tab.innerHTML = ""; dl.textContent = ""; tab.closest(".tbl-wrap").hidden = true; return;
+  }
+  tab.closest(".tbl-wrap").hidden = false;
+  const W = 640, H = 250, L = 46, R = 18, Tp = 16, Bm = 30, iw = W - L - R, ih = H - Tp - Bm;
+  const y = v => Tp + ih - v / 1000 * ih, n = M.length, bw = Math.min(56, iw / n * .56);
+  const x = i => L + (i + .5) * iw / n;
+  const grid = [0, 250, 500, 750, 1000].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L - 8}" y="${y(v) + 4}" class="ax" text-anchor="end">${v}</text>`).join("");
+  const bars = M.map((m, i) => { const t = tgSum(m), d = pkey(m.d); return `<g><title>${esc(fd(d))}: ${t} คะแนน</title><path d="M${(x(i) - bw / 2).toFixed(1)},${y(0)}V${(Math.min(y(t), y(0) - 6) + 4).toFixed(1)}q0,-4 4,-4h${(bw - 8).toFixed(1)}q4,0 4,4V${y(0)}z" class="bar${t >= 550 ? " pass" : ""}"/><text x="${x(i).toFixed(1)}" y="${(y(t) - 8).toFixed(1)}" class="bv" text-anchor="middle">${t}</text>${n <= 8 || i === 0 || i === n - 1 ? `<text x="${x(i).toFixed(1)}" y="${H - 8}" class="ax" text-anchor="middle">${d.getDate()} ${MO[d.getMonth()]}</text>` : ""}</g>`; }).join("");
+  const last = tgSum(M[n - 1]), best = Math.max(...M.map(tgSum));
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟคะแนน TU-GET PBT ${n} ครั้ง ล่าสุด ${last} สูงสุด ${best} เกณฑ์ 550">${grid}${bars}
+    <line x1="${L}" x2="${W - R}" y1="${y(550)}" y2="${y(550)}" class="tgl"/><text x="${W - R}" y="${y(550) - 6}" class="tgt" text-anchor="end">เกณฑ์ BBM 550</text></svg>`;
+  dl.textContent = `ล่าสุด ${last} · สูงสุด ${best}${best >= 550 ? " · ผ่านเกณฑ์แล้ว" : ` · ขาดอีก ${550 - best}`}`;
+  const exp = m => { const d = pkey(m.d); return new Date(d.getFullYear() + 2, d.getMonth(), d.getDate()); };
+  tab.innerHTML = `<caption class="sr">ตารางคะแนน TU-GET ทั้งหมด</caption><thead><tr><th scope="col">วันที่สอบ</th>${TGP.map(([, nm]) => `<th scope="col" class="n">${nm}</th>`).join("")}<th scope="col" class="n">รวม</th><th scope="col">หมดอายุ</th><th scope="col"><span class="sr">ลบ</span></th></tr></thead>
+    <tbody>${M.map((m, i) => { const t = tgSum(m), e = exp(m); return `<tr><td>${esc(fd(pkey(m.d)))}</td><td class="n">${m.s}</td><td class="n">${m.v}</td><td class="n">${m.r}</td><td class="n"><b>${t}</b>${t >= 550 ? ` <em class="badge ok sm">ผ่าน</em>` : ""}</td><td>${esc(fd(e))}${e < TODAY ? " (หมดอายุ)" : ""}</td><td><button type="button" class="btn sm line" data-gdel="${i}" aria-label="ลบผลสอบวันที่ ${esc(fd(pkey(m.d)))}">ลบ</button></td></tr>`; }).reverse().join("")}</tbody>`;
+}
+function tgAdd(e) {
+  e.preventDefault();
+  const d = $("#gd").value, err = $("#gerr"), v = {};
+  if (!okKey(d) || pkey(d) > TODAY) { err.textContent = "เลือกวันที่ที่ไม่เกินวันนี้"; return; }
+  for (const [k, n, mx] of TGP) {
+    const raw = $(`#g-${k}`).value.trim(), x = Number(raw);
+    if (raw === "" || !Number.isInteger(x) || x < 0 || x > mx) { err.textContent = `${n} ต้องเป็นจำนวนเต็ม 0–${mx}`; $(`#g-${k}`).focus(); return; }
+    v[k] = x;
+  }
+  err.textContent = "";
+  T.tg.push({ d, ...v });
+  T.tg.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  if (T.tg.length > 50) T.tg.shift();
+  saveT(); tgDraw(); bkDraw();
+  TGP.forEach(([k]) => { $(`#g-${k}`).value = ""; });
+  const t = tgSum(v);
+  toast(t >= 550 ? `${t} ผ่านเกณฑ์ BBM แล้ว` : `บันทึกแล้ว ${t} ขาดอีก ${550 - t}`);
+  if (t >= 550) confetti();
+}
+
+/* =====================================================================
+   PAGES + ROUTER
+   ===================================================================== */
+const PAGES = [
+  { id: "home", th: "หน้าแรก", en: "Home", ic: "home", d: "ภาพรวมเส้นทางของ Dek72", html: () => home() },
+  { id: "plan", th: "แผน Dek72", en: "Dek72 plan", ic: "map", d: "แผนรายภาค ตารางคาดการณ์ และมุมมองอนาคตของรุ่น 4", lead: "แผนตั้งแต่ ม.4 ภาค 2 ถึงวันยื่นจริง พร้อมตารางแยกข้อมูลที่ประกาศแล้วออกจากค่าคาดการณ์",
+    toc: [["d-terms", "แผนรายภาค"], ["t-road", "6 ช่วงถึงวันยื่น"], ["d-fc", "ประกาศจริง vs คาดการณ์"], ["d-out", "มองอนาคต"]], html: () => terms() + road() + forecast() + outlook() },
+  { id: "train", th: "โหมดฝึก", en: "Train", ic: "flame", d: "ภารกิจรายวัน จับเวลาโฟกัส และโจทย์ประจำวัน", html: () => tHero() + today() + drill() + band(0) },
+  { id: "track", th: "ติดตามผล", en: "Track", ic: "chart", d: "บันทึก Mock FORWARD คะแนน TU-GET ซ้อมสัมภาษณ์ และสำรองข้อมูล", lead: "บันทึกคะแนนทุกครั้งเพื่อเห็นแนวโน้มจริง ข้อมูลทั้งหมดอยู่ในเบราว์เซอร์นี้",
+    toc: [["t-mock", "Mock FORWARD"], ["t-tg", "คะแนน TU-GET"], ["t-talk", "ซ้อมสัมภาษณ์"], ["t-data", "สำรองข้อมูล"]], html: () => mock() + tgLog() + talk() + backup() },
+  { id: "tuget", th: "TU-GET", en: "English requirement", ic: "lang", d: "เกณฑ์ 550 โครงสร้างข้อสอบ PBT กับ CBT และวิธีสมัคร", lead: "ข้อมูลจากสถาบันภาษา มธ. สำหรับผู้ที่ใช้ TU-GET เป็นเกณฑ์ภาษาอังกฤษในการยื่น BBM",
+    toc: [["g-over", "ภาพรวม"], ["g-cmp", "PBT vs CBT"], ["g-pbt", "PBT"], ["g-cbt", "CBT"], ["g-how", "วิธีสมัคร"]], html: () => tgOver() + tgCmp() + tgPbt() + tgCbt() + tgHow() },
+  { id: "forward", th: "FORWARD", en: "Main admission test", ic: "target", d: "โครงสร้างข้อสอบ ค่าน้ำหนัก จำลองคะแนน และวันสอบ", lead: "คะแนนหลักที่ BBM ใช้จัดอันดับเรียกสัมภาษณ์และพิจารณาทุน",
+    toc: [["t-forward", "โครงสร้างและจำลองคะแนน"], ["f-day", "วันสอบ"]], html: () => forward() + fDay() },
+  { id: "admission", th: "การรับสมัคร", en: "Admission", ic: "doc", d: "เกณฑ์รอบ 2570 ปฏิทินเทียบ Dek72 และเช็กลิสต์", lead: "เกณฑ์ล่าสุดที่ประกาศจริง (ปีการศึกษา 2570) และปฏิทินเทียบกับรอบที่คาดการณ์ของ Dek72",
+    toc: [["admissions", "เกณฑ์"], ["board", "ปฏิทิน"], ["checklist", "เช็กลิสต์"]], html: () => admissions() + board() + checklist() },
+  { id: "program", th: "หลักสูตร", en: "Program", ic: "book", d: "หลักสูตร 120 หน่วยกิต รายวิชา ตารางเรียนจริง และเทียบ BBA", lead: "ข้อมูลหลักสูตรจากเว็บโครงการ BBM คณะพาณิชยศาสตร์และการบัญชี มธ.",
+    toc: [["about", "ภาพรวม"], ["curriculum", "รายวิชา"], ["week", "ตารางเรียน"], ["compare", "BBM vs BBA"], ["life", "กิจกรรม"]], html: () => about() + curriculum() + week() + compare() + life() },
+  { id: "money", th: "ค่าเรียนและทุน", en: "Fees & scholarship", ic: "coin", d: "ค่าเทอมรหัส 72 ทุนคะแนนสูงสุด และงบค่าสอบ", lead: "ค่าเรียนของรหัส 72 ตามประกาศมหาวิทยาลัย ทุนยกเว้นค่าเทอม และงบค่าสอบที่ประกาศแล้ว",
+    toc: [["fees", "ค่าเรียน"], ["scholarship", "ทุน"], ["m-budget", "งบค่าสอบ"]], html: () => fees() + scholarship() + budget() },
+  { id: "tips", th: "คำแนะนำ", en: "Tips", ic: "bulb", d: "คำแนะนำ รายละเอียดสำคัญ และคำคมสำหรับ Dek72", lead: "ข้อแนะนำที่ใช้ได้จริง รายละเอียดในประกาศที่มักถูกมองข้าม และคำคมสำหรับวันที่ต้องการแรงผลักดัน",
+    toc: [["k-adv", "คำแนะนำ"], ["t-kit", "รายละเอียดสำคัญ"], ["k-q", "คำคม"]], html: () => advice() + kit() + band(7) + quotesWall() },
+  { id: "faq", th: "FAQ", en: "FAQ & sources", ic: "help", d: "คำถามที่พบบ่อย ช่องทางติดต่อ และแหล่งข้อมูล", lead: "คำตอบจากประกาศทางการ ช่องทางติดต่อโครงการ และแหล่งข้อมูลทั้งหมดที่เว็บนี้ใช้",
+    toc: [["faq", "คำถาม"], ["sources", "ติดต่อและแหล่งข้อมูล"]], html: () => faq() + contact() }
+];
+const PID = PAGES.map(p => p.id);
+function pgHead(p) {
+  return `<header class="pg-h" aria-labelledby="pg-${p.id}-h"><div class="wrap">
+    <p class="crumb"><a href="#/home">หน้าแรก</a><span aria-hidden="true">›</span><span>${esc(p.th)}</span></p>
+    <h1 id="pg-${p.id}-h" tabindex="-1"><span class="pg-ic">${icon(p.ic)}</span><span>${esc(p.th)}<small lang="en">${esc(p.en)}</small></span></h1>
+    <p class="pg-d">${esc(p.lead)}</p>
+    <nav class="toc" aria-label="หัวข้อในหน้านี้">${p.toc.map(([id, l]) => `<a href="#${id}">${esc(l)}</a>`).join("")}</nav>
+  </div></header>`;
+}
+function pager(i) {
+  const a = PAGES[i - 1], b = PAGES[i + 1];
+  return `<nav class="pager wrap" aria-label="ไปหน้าก่อนหน้าหรือถัดไป">${a ? `<a class="pv" href="#/${a.id}"><small>ก่อนหน้า</small><b>${esc(a.th)}</b></a>` : "<span></span>"}${b ? `<a class="nx" href="#/${b.id}"><small>ถัดไป</small><b>${esc(b.th)}</b></a>` : "<span></span>"}</nav>`;
+}
+function navHTML(cls) {
+  return PAGES.map(p => `<a href="#/${p.id}" data-p="${p.id}" class="${cls}">${icon(p.ic, "ic sm")}<span>${esc(p.th)}</span>${cls === "dl" ? `<small>${esc(p.d)}</small>` : ""}</a>`).join("");
+}
+
+/* =====================================================================
+   RENDER + ROUTER + EVENTS
+   ===================================================================== */
+let CUR = null;
+function heatEnd() { const w = $(".heat-wrap"); if (w) w.scrollLeft = w.scrollWidth; }
 function render() {
-  $("#app").innerHTML = `<div id="v-guide">${guideHTML()}</div><div id="v-train" hidden>${trainHTML()}</div>`;
-  courseList(); ckProg(); feeCalc(); trainAfter();
-  reveal($("#v-guide"));
+  $("#app").innerHTML = PAGES.map((p, i) => `<div class="page" data-page="${p.id}" hidden>${p.id === "home" || p.id === "train" ? "" : pgHead(p)}${p.html()}${pager(i)}</div>`).join("");
+  courseList(); ckProg(); feeCalc();
+  misProg(); ftDraw(); drillStats(); simDraw(); tgSim(); mockDraw(); tgDraw(); tick(); bkDraw();
   $("#upd").textContent = D.updated;
 }
-function setView(v, top = true) {
-  if (v !== "guide" && v !== "train") return;
-  const changed = V !== v;
-  V = v; T.view = v; saveT();
-  $("#v-guide").hidden = v !== "guide"; $("#v-train").hidden = v !== "train";
-  $("#nav").hidden = v !== "guide"; $("#nav-t").hidden = v !== "train";
-  $$("button[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
-  document.body.dataset.view = v;
-  if (top) window.scrollTo({ top: 0, behavior: "auto" });
-  if (changed && v === "train") { $$("#v-train [data-count]").forEach(countUp); heatEnd(); }
-  navOv(); tickCtl();
+function show(pid, el, focus) {
+  const changed = CUR !== pid, pg = $(`.page[data-page="${pid}"]`), p = PAGES.find(x => x.id === pid);
+  if (changed) {
+    $$(".page[data-page]").forEach(x => { x.hidden = x !== pg; });
+    CUR = pid; document.body.dataset.pg = pid;
+    $$("a[data-p]").forEach(a => { if (a.dataset.p === pid) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    PTITLE = pid === "home" ? BASE_TITLE : `${p.th} · ${BASE_TITLE}`;
+    if (!FT.run) document.title = PTITLE;
+    if (!RM) { pg.classList.remove("pg-in"); void pg.offsetWidth; pg.classList.add("pg-in"); }
+    reveal(pg);
+    $$("[data-count]", pg).forEach(countUp);
+    if (pid === "train") heatEnd();
+    tickCtl(); drawer(false); spy();
+    requestAnimationFrame(() => { const a = $(`#pnav a[data-p="${pid}"]`); if (a) { const n = a.parentElement, r = a.getBoundingClientRect(), nr = n.getBoundingClientRect(); if (r.left < nr.left || r.right > nr.right) n.scrollTo({ left: a.offsetLeft - 24 }); } navOv(); });
+  }
+  if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+  else if (changed) window.scrollTo({ top: 0, behavior: "auto" });
+  if (changed && focus && !el) { const h = $("h1", pg); if (h) h.focus({ preventScroll: true }); }
 }
-function navOv() { $$(".nav").forEach(n => n.classList.toggle("ov", !n.hidden && n.scrollWidth > n.clientWidth + 2 && n.scrollLeft + n.clientWidth < n.scrollWidth - 2)); }
+function route(focus) {
+  const h = decodeURIComponent(location.hash.slice(1));
+  let pid = "home", el = null;
+  if (h.startsWith("/")) { const k = h.slice(1).split("/")[0]; if (PID.includes(k)) pid = k; }
+  else if (h) { el = document.getElementById(h); const pg = el && el.closest(".page[data-page]"); if (pg) pid = pg.dataset.page; else el = null; }
+  show(pid, el, focus);
+}
+window.addEventListener("hashchange", () => route(true));
+function navOv() { $$(".pnav").forEach(n => n.classList.toggle("ov", n.offsetParent !== null && n.scrollWidth > n.clientWidth + 2 && n.scrollLeft + n.clientWidth < n.scrollWidth - 2)); }
 window.addEventListener("resize", navOv);
-document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("nav")) navOv(); }, true);
-function rerenderTrain() {
-  const y = window.scrollY;
-  $("#v-train").innerHTML = trainHTML(); trainAfter(); spy();
-  window.scrollTo({ top: y, behavior: "auto" });
+document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("pnav")) navOv(); }, true);
+
+/* drawer menu */
+let LASTF = null;
+function drawer(open) {
+  const d = $("#drawer"), b = $("#menu");
+  if (!d || d.hidden === !open) return;
+  d.hidden = !open; b.setAttribute("aria-expanded", String(open));
+  document.documentElement.classList.toggle("lock", open);
+  if (open) { LASTF = document.activeElement; requestAnimationFrame(() => { const a = $("#dnav a[aria-current]") || $("#dnav a"); if (a) a.focus(); }); }
+  else if (LASTF && LASTF.isConnected && LASTF === b) b.focus();
 }
+document.addEventListener("keydown", e => {
+  const d = $("#drawer");
+  if (!d || d.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); drawer(false); return; }
+  if (e.key === "Tab") {
+    const f = $$("button, a[href]", d), a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  }
+});
+
 function setGroup(g) {
   S.g = S.g === g && g !== "all" ? "all" : g;
   $$("[data-g]").forEach(b => { if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", String(b.dataset.g === S.g)); });
@@ -1035,14 +1371,13 @@ function setGroup(g) {
   courseList(); save();
 }
 document.addEventListener("click", e => {
-  const vb = e.target.closest("button[data-view], button[data-go]");
-  if (vb) { setView(vb.dataset.view || vb.dataset.go); return; }
+  if (e.target.closest("#menu")) { drawer($("#drawer").hidden); return; }
+  if (e.target.closest("#drx") || e.target.id === "drawer") { drawer(false); return; }
   const a = e.target.closest('a[href^="#"]');
   if (a) {
-    const id = a.getAttribute("href").slice(1);
-    if (id === "top" && V === "train") { e.preventDefault(); window.scrollTo({ top: 0 }); return; }
-    const el = id && document.getElementById(id);
-    if (el) { const inT = !!el.closest("#v-train"), inG = !!el.closest("#v-guide"); if ((inT && V !== "train") || (inG && V !== "guide")) setView(inT ? "train" : "guide", false); }
+    const h = a.getAttribute("href");
+    if (h === location.hash) { e.preventDefault(); route(false); }
+    if (a.closest("#drawer")) drawer(false);
     return;
   }
   const g = e.target.closest("button[data-g]");
@@ -1050,7 +1385,6 @@ document.addEventListener("click", e => {
   const sg = e.target.closest("button[data-seg]");
   if (sg) {
     const k = sg.dataset.seg;
-    if (k === "tco") { if (T.co !== sg.dataset.v) { T.co = sg.dataset.v; saveT(); rerenderTrain(); } return; }
     if (k === "pre") { if (FT.run || FT.left < FT.total) return; T.pre = +sg.dataset.v; FT.total = FT.left = T.pre * 60; saveT(); $$('button[data-seg="pre"]').forEach(b => b.setAttribute("aria-pressed", String(b === sg))); ftDraw(); return; }
     S[k] = sg.dataset.v;
     $$(`button[data-seg="${k}"]`).forEach(b => b.setAttribute("aria-pressed", String(b === sg)));
@@ -1070,11 +1404,13 @@ document.addEventListener("click", e => {
   if (an) { answer(an); return; }
   if (e.target.closest("#dnew")) { T.dr.off = (T.dr.off + 1) % 1000; saveT(); $("#qgrid").innerHTML = drillSet().map(qCard).join(""); return; }
   const del = e.target.closest("button[data-del]");
-  if (del) { const i = +del.dataset.del; if (T.mocks[i] && confirm(`ลบคะแนนวันที่ ${fd(pkey(T.mocks[i].d))}?`)) { T.mocks.splice(i, 1); saveT(); mockDraw(); } return; }
+  if (del) { const i = +del.dataset.del; if (T.mocks[i] && confirm(`ลบคะแนนวันที่ ${fd(pkey(T.mocks[i].d))}?`)) { T.mocks.splice(i, 1); saveT(); mockDraw(); bkDraw(); } return; }
+  const gdel = e.target.closest("button[data-gdel]");
+  if (gdel) { const i = +gdel.dataset.gdel; if (T.tg[i] && confirm(`ลบผลสอบวันที่ ${fd(pkey(T.tg[i].d))}?`)) { T.tg.splice(i, 1); saveT(); tgDraw(); bkDraw(); } return; }
   if (e.target.closest("#tnext")) {
     let i = TQ.i; if (TR.talk.qs.length > 1) while (i === TQ.i) i = Math.floor(Math.random() * TR.talk.qs.length);
     TQ.i = i; $("#tcat").textContent = TR.talk.qs[i][0]; $("#tqq").textContent = TR.talk.qs[i][1];
-    TQ.run = false; clearInterval(TQ.iv); TQ.total = 60; ttDraw(); $("#tmsg").textContent = "คิด 10 วินาที แล้วกดพูด"; return;
+    TQ.run = false; clearInterval(TQ.iv); TQ.total = 60; ttDraw(); $("#tmsg").textContent = "คิด 10 วินาที แล้วกดเริ่มพูด"; return;
   }
   const tt = e.target.closest("button[data-tt]");
   if (tt) { ttStart(+tt.dataset.tt); return; }
@@ -1086,13 +1422,13 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const c = e.target.closest("[data-ck]");
-  if (c) { if (c.checked) S.ck[c.dataset.ck] = true; else delete S.ck[c.dataset.ck]; ckProg(); save(); return; }
+  if (c) { if (c.checked) S.ck[c.dataset.ck] = true; else delete S.ck[c.dataset.ck]; ckProg(); save(); bkDraw(); return; }
   const m = e.target.closest("[data-mis]");
   if (m) { setM(m.dataset.mis, m.checked); return; }
   if (e.target.id === "bkfile") {
     const f = e.target.files && e.target.files[0]; e.target.value = "";
     if (!f) return;
-    if (f.size > 2e6) { $("#bkmsg").textContent = "ไฟล์ใหญ่เกินไป ไม่น่าใช่ไฟล์สำรองของเว็บนี้"; return; }
+    if (f.size > 2e6) { $("#bkmsg").textContent = "ไฟล์มีขนาดใหญ่เกินไป ไม่ใช่ไฟล์สำรองของเว็บนี้"; return; }
     const r = new FileReader();
     r.onload = () => bkRead(r.result);
     r.onerror = () => { $("#bkmsg").textContent = "อ่านไฟล์ไม่ได้ ลองเลือกใหม่อีกครั้ง"; };
@@ -1102,9 +1438,10 @@ document.addEventListener("change", e => {
 document.addEventListener("input", e => {
   if (e.target.id === "cq") { S.q = e.target.value; courseList(); return; }
   if (e.target.matches("[data-sim]")) { simDraw(); if (e.target.id === "sr-t") mockDraw(); return; }
+  if (e.target.matches("[data-tgsim]")) { tgSim(); return; }
   if (e.target.id === "why") { T.why = e.target.value.slice(0, 200); saveT(); }
 });
-document.addEventListener("submit", e => { if (e.target.id === "mform") mockAdd(e); });
+document.addEventListener("submit", e => { if (e.target.id === "mform") mockAdd(e); if (e.target.id === "gform") tgAdd(e); });
 document.addEventListener("pointerover", e => {
   const c = e.target.closest("#heat i"), tip = $("#htip");
   if (!tip) return;
@@ -1120,30 +1457,23 @@ document.addEventListener("pointerover", e => {
 });
 document.addEventListener("visibilitychange", tickCtl);
 
+/* highlight the section chip for the part of the page in view */
 function spy() {
-  const links = $$("#nav a, #nav-t a"), map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
-  if (!("IntersectionObserver" in window)) return;
   if (spy.io) spy.io.disconnect();
+  const pg = $(`.page[data-page="${CUR}"]`); if (!pg || !("IntersectionObserver" in window)) return;
+  const links = $$(".toc a", pg).filter(a => !a.getAttribute("href").startsWith("#/")), map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
   const io = spy.io = new IntersectionObserver(es => {
     es.forEach(en => {
       if (!en.isIntersecting) return;
-      const a = map.get(en.target.id);
-      if (!a) return;
-      const nav = a.parentElement, sib = $$("a", nav);
-      sib.forEach(l => { l.classList.toggle("on", l === a); if (l === a) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
-      const r = a.getBoundingClientRect(), nr = nav.getBoundingClientRect();
-      if (r.left < nr.left || r.right > nr.right) nav.scrollTo({ left: a.offsetLeft - 16, behavior: "smooth" });
+      const a = map.get(en.target.id); if (!a) return;
+      links.forEach(l => l.classList.toggle("on", l === a));
     });
-  }, { rootMargin: "-40% 0px -55% 0px" });
+  }, { rootMargin: "-35% 0px -60% 0px" });
   map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
 }
 
+$("#pnav").innerHTML = navHTML("pl");
+$("#dnav").innerHTML = navHTML("dl");
 render();
-{
-  const h = decodeURIComponent(location.hash.slice(1)), el = h && document.getElementById(h);
-  const v = el && el.closest("#v-train") ? "train" : el && el.closest("#v-guide") ? "guide" : T.view;
-  setView(v, false);
-  if (el) requestAnimationFrame(() => el.scrollIntoView());
-}
-spy();
+route(false);
 }
