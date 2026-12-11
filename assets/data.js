@@ -2,6 +2,17 @@
    University announcements it links to. Anything that is the guide's own reading is labelled. */
 window.BBM = {
   updated: "11 ธ.ค. 2569",
+  seesolo: {
+    url: "https://seesolotewforward.netlify.app/",
+    name: "Seesolo",
+    th: "ห้องซ้อม FORWARD",
+    links: [
+      ["#/forward", "คลังข้อสอบ", "ข้อสอบเต็มชุดและ Full Mock"],
+      ["#/practice", "ฝึกรายหัวข้อ", "เลือกเรื่องที่อ่อน แล้วสุ่มโจทย์"],
+      ["#/vocab", "คำศัพท์", "การ์ดศัพท์ธุรกิจและควิซ"],
+      ["#/mistakes", "สมุดข้อผิด", "ข้อที่ผิดหรือปักธงไว้ ทำซ้ำจนถูก"]
+    ]
+  },
 
   name: {
     en: "Bachelor of Business Management (BBM), International Program",

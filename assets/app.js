@@ -39,17 +39,19 @@ const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").m
 /* ---------- state, kept only in this browser ---------- */
 const KEY = "bbm-guide-v1";
 const CO = D.fees.cohorts.map(c => c.id);
-const S = { g: "all", q: "", ck: {}, nat: "th", co: "70", su: 0 };
-try {
-  const d = JSON.parse(localStorage.getItem(KEY) || "null");
+function sanS(d) {
+  const o = { g: "all", ck: {}, nat: "th", co: "70", su: 0 };
   if (d && typeof d === "object") {
-    if (d.g === "all" || G[d.g]) S.g = d.g;
-    if (d.nat === "th" || d.nat === "in") S.nat = d.nat;
-    if (CO.includes(d.co)) S.co = d.co;
-    if (Number.isInteger(d.su) && d.su >= 0 && d.su <= 4) S.su = d.su;
-    if (d.ck && typeof d.ck === "object") D.checklist.forEach(([id]) => { if (d.ck[id] === true) S.ck[id] = true; });
+    if (d.g === "all" || (typeof d.g === "string" && Object.prototype.hasOwnProperty.call(G, d.g))) o.g = d.g;
+    if (d.nat === "th" || d.nat === "in") o.nat = d.nat;
+    if (CO.includes(d.co)) o.co = d.co;
+    if (Number.isInteger(d.su) && d.su >= 0 && d.su <= 4) o.su = d.su;
+    if (d.ck && typeof d.ck === "object") D.checklist.forEach(([id]) => { if (d.ck[id] === true) o.ck[id] = true; });
   }
-} catch (e) {}
+  return o;
+}
+const S = { q: "", ...sanS(null) };
+try { Object.assign(S, sanS(JSON.parse(localStorage.getItem(KEY) || "null"))); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ g: S.g, ck: S.ck, nat: S.nat, co: S.co, su: S.su })); } catch (e) {} };
 
 const head = (id, en, title, sub = "") => `<header class="sh"><h2 id="${id}-h"><small>${en}</small>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</header>`;
@@ -84,7 +86,7 @@ function hero() {
         <p class="kick">${icon("info", "ic xs")}คู่มือไม่เป็นทางการ · คณะพาณิชยศาสตร์และการบัญชี มธ.</p>
         <h1 id="top-h">BBM Thammasat<span>Bachelor of Business Management, International Program</span></h1>
         <p class="th">${esc(D.name.th)}</p>
-        <div class="row hero-cta"><button type="button" class="btn hot" data-go="train">${icon("flame")}เข้าโหมดฝึก FORWARD</button><a class="btn ghost" href="#scholarship">ดูทุนเรียนฟรี${icon("arrow")}</a></div>
+        <div class="row hero-cta"><button type="button" class="btn hot" data-go="train">${icon("flame")}เข้าโหมดฝึก FORWARD</button><a class="btn ghost" href="#scholarship">ดูทุนเรียนฟรี${icon("arrow")}</a><a class="btn ghost" href="${esc(D.seesolo.url)}" target="_blank" rel="noopener">${icon("bolt")}ห้องซ้อม Seesolo${icon("ext", "ic xs")}<span class="sr"> (เปิดแท็บใหม่)</span></a></div>
       </div>
       ${cd}
     </div>
@@ -292,7 +294,7 @@ function scholarship() {
       <div class="big"><b>${s.n} ทุน</b><p>${esc(s.what).replace("3.5 ปี", `<span class="nw">3.5 ปี</span>`)}<br>สำหรับ${esc(s.who)}</p></div>
       <div class="panel"><h3>เงื่อนไขการรักษาทุน</h3><ul class="ul">${s.keep.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
         <p style="margin-top:14px;font-size:15px;color:var(--ink2)">ทุนให้ผู้ที่มีคะแนนสอบเข้าสูงสุดในกลุ่มผู้ผ่านการคัดเลือกทั้งหมด ไม่ได้ประกาศคะแนนขั้นต่ำไว้</p>
-        <div class="row" style="margin-top:14px"><button type="button" class="btn hot" data-go="train">${icon("flame")}อยากได้ทุนนี้ เริ่มฝึกเลย</button></div></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-go="train">${icon("flame")}อยากได้ทุนนี้ เริ่มฝึกเลย</button></div></div>
     </div>
   </div></section>`;
 }
@@ -338,9 +340,8 @@ SECS.forEach(s => TR.drill[s].forEach(it => { QI[it.id] = { s, it }; }));
 const okKey = k => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k) && dkey(pkey(k)) === k;
 const okMock = m => m && okKey(m.d) && SECS.every(k => Number.isInteger(m[k]) && m[k] >= 0 && m[k] <= 30);
 
-const T = { co: "72", why: "", view: "guide", log: {}, dr: { d: TODAYK, off: 0, a: {} }, st: { q: [0, 0], l: [0, 0], e: [0, 0] }, mocks: [], tgt: 85, pre: 25, qo: 0 };
-try {
-  const d = JSON.parse(localStorage.getItem(TK) || "null");
+function sanT(d) {
+  const T = { co: "72", why: "", view: "guide", log: {}, dr: { d: TODAYK, off: 0, a: {} }, st: { q: [0, 0], l: [0, 0], e: [0, 0] }, mocks: [], tgt: 85, pre: 25, qo: 0, bk: "" };
   if (d && typeof d === "object") {
     if (TR.cohorts.includes(d.co)) T.co = d.co;
     if (typeof d.why === "string") T.why = d.why.slice(0, 200);
@@ -360,8 +361,12 @@ try {
     if (Number.isInteger(d.tgt) && d.tgt >= 50 && d.tgt <= 100) T.tgt = d.tgt;
     if (d.pre === 25 || d.pre === 50) T.pre = d.pre;
     if (Number.isInteger(d.qo) && d.qo >= 0) T.qo = d.qo % 1000;
+    if (okKey(d.bk) && pkey(d.bk) <= TODAY) T.bk = d.bk;
   }
-} catch (e) {}
+  return T;
+}
+const T = sanT(null);
+try { Object.assign(T, sanT(JSON.parse(localStorage.getItem(TK) || "null"))); } catch (e) {}
 const saveT = () => { try { localStorage.setItem(TK, JSON.stringify(T)); } catch (e) {} };
 
 /* ---------- derived numbers ---------- */
@@ -422,7 +427,7 @@ function tHero() {
     <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap">
       <div class="th-top">
-        <p class="kick">${icon("flame", "ic xs")}โหมดฝึก · ทุกอย่างเก็บในเบราว์เซอร์นี้เท่านั้น</p>
+        <p class="kick">${icon("flame", "ic xs")}โหมดฝึก · ข้อมูลอยู่ในเบราว์เซอร์นี้ <a href="#t-data">สำรองข้อมูล</a></p>
         <div class="co-pick"><span>ฉันคือ</span>${seg("tco", T.co, TR.cohorts.map(c => [c, "Dek" + c]), "เลือกรุ่นของคุณ")}</div>
       </div>
       <h1 id="t-top-h"><span class="gr">Dek${esc(T.co)}</span> <span class="nw">→ BBM รหัส ${esc(T.co)}</span><em>เป้าหมายคือทุนเรียนฟรี</em></h1>
@@ -585,7 +590,20 @@ function drill() {
     <div class="dtools"><p class="dstat" id="dstat" aria-live="polite"></p><button type="button" class="btn line" id="dnew">${icon("shuffle")}ขอชุดใหม่</button></div>
     <div class="qgrid" id="qgrid">${drillSet().map(qCard).join("")}</div>
     <p class="note" style="margin-top:16px">${icon("info")}<span>ตัวอย่างข้อสอบทางการพร้อมเฉลยอยู่ที่ ${ext(TR.forward.links[0][1], "forward.tbs.tu.ac.th")} ทำแบบจับเวลาจริงสัก 1 ครั้ง แล้วลงคะแนนในบันทึก Mock ด้านล่าง</span></p>
+    ${ssCard()}
   </div></section>`;
+}
+function ssCard() {
+  const s = D.seesolo, u = esc(s.url);
+  return `<div class="ss">
+      <div class="ss-l">
+        <p class="ss-k">${icon("bolt", "ic xs")}${esc(s.name)} · ${esc(s.th)}</p>
+        <h3>3 ข้อยังไม่พอ? ไปซ้อมต่อในคลังข้อสอบ</h3>
+        <p>ปุ่มนี้พาไปเว็บ ${esc(s.name)} ตัวจริง คลังข้อสอบอัปเดตที่นั่นที่เดียว เปิดเมื่อไรก็เจอเวอร์ชันล่าสุด</p>
+        <a class="btn hot" href="${u}" target="_blank" rel="noopener">เปิด ${esc(s.name)}${icon("ext", "ic xs")}<span class="sr"> (เปิดแท็บใหม่)</span></a>
+      </div>
+      <ul class="ss-r">${s.links.map(([h, t, d]) => `<li><a href="${esc(s.url + h)}" target="_blank" rel="noopener"><b>${esc(t)}${icon("ext", "ic xs")}</b><span>${esc(d)}</span></a></li>`).join("")}</ul>
+    </div>`;
 }
 function answer(btn) {
   const card = btn.closest(".qz"), id = card.dataset.qid, { s, it } = QI[id];
@@ -697,7 +715,7 @@ function mock() {
         <div class="chart" id="chart"></div>
         <div class="tip" id="ctip" hidden></div>
         <ul class="mtips">
-          <li><b>จับเวลาจริง</b> ด้านละ 40 นาที ทำ 3 ด้านต่อกันเหมือนวันสอบ</li>
+          <li><b>จับเวลาจริง</b> ด้านละ 40 นาที ทำ 3 ด้านต่อกันเหมือนวันสอบ ใช้ ${ext(D.seesolo.url + "#/forward", "Full Mock ใน Seesolo")} ได้</li>
           <li><b>ตรวจแล้วจดข้อผิด</b> แยกว่าไม่รู้ อ่านพลาด หรือเวลาไม่พอ</li>
           <li><b>ทุก 2 สัปดาห์</b> พอให้เห็นพัฒนาการ ไม่ถี่จนไม่มีเวลาซ่อมจุดอ่อน</li>
         </ul>
@@ -819,6 +837,93 @@ function kit() {
   </div></section>`;
 }
 
+/* ---------- backup + restore ---------- */
+function backup() {
+  return `<section class="sec tint" id="t-data" aria-labelledby="t-data-h"><div class="wrap">
+    ${head("t-data", "Backup", "สำรองและกู้ข้อมูล", "ข้อมูลการฝึกอยู่ในเบราว์เซอร์นี้เท่านั้น ถ้าเปลี่ยนเครื่อง ล้างประวัติ หรือเปิดโหมดไม่ระบุตัวตน ข้อมูลหายหมด สำรองเป็นไฟล์ไว้สัปดาห์ละครั้ง")}
+    <div class="g2 bk">
+      <div class="panel">
+        <h3>${icon("download")}สำรองข้อมูล</h3>
+        <p class="bk-s" id="bksum"></p>
+        <p class="bk-l" id="bklast"></p>
+        <div class="row"><button type="button" class="btn pri" id="bkdl">${icon("download")}ดาวน์โหลดไฟล์สำรอง</button><button type="button" class="btn line" id="bkcp">${icon("copy")}คัดลอกเป็นข้อความ</button></div>
+        <label class="bk-out" id="bkoutw" hidden><span>ข้อความสำรอง เก็บไว้ในโน้ตหรือส่งเข้าแชตตัวเอง</span><textarea id="bkout" rows="4" readonly></textarea></label>
+      </div>
+      <div class="panel">
+        <h3>${icon("upload")}กู้ข้อมูล</h3>
+        <p class="bk-s">เลือกไฟล์ .json ที่สำรองไว้ หรือวางข้อความสำรอง ข้อมูลในเบราว์เซอร์นี้จะถูกแทนที่ทั้งหมด</p>
+        <div class="row"><label class="btn line bk-f">${icon("upload")}เลือกไฟล์สำรอง<input type="file" id="bkfile" accept=".json,application/json,text/plain" class="sr"></label></div>
+        <details class="bk-p"><summary>วางข้อความสำรองแทน</summary>
+          <label class="fld"><span>ข้อความสำรอง</span><textarea id="bkin" rows="4" spellcheck="false"></textarea></label>
+          <button type="button" class="btn line sm" id="bkchk">ตรวจข้อความ</button>
+        </details>
+        <div class="bk-cf" id="bkcf" hidden>
+          <p id="bkcft"></p>
+          <div class="row"><button type="button" class="btn pri" id="bkok">ยืนยัน แทนที่ข้อมูล</button><button type="button" class="btn line" id="bkno">ยกเลิก</button></div>
+        </div>
+        <p class="bk-m" id="bkmsg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div></section>`;
+}
+const BK = { p: null };
+const bkFacts = (t, s) => {
+  const days = Object.values(t.log).filter(v => v.m.length >= 3).length;
+  const fm = Object.values(t.log).reduce((a, v) => a + v.f, 0);
+  return `Dek${t.co} · ฝึกครบเกณฑ์ ${days} วัน · โฟกัส ${f1(fm / 60)} ชม. · Mock ${t.mocks.length} ครั้ง · เช็กลิสต์ ${Object.keys(s.ck).length}/${D.checklist.length}`;
+};
+const ago = k => { const n = Math.round((TODAY - pkey(k)) / 864e5); return n <= 0 ? "วันนี้" : n === 1 ? "เมื่อวาน" : `${n} วันก่อน`; };
+function bkDraw() {
+  const a = $("#bksum"); if (!a) return;
+  a.textContent = "ตอนนี้มี: " + bkFacts(T, S);
+  const l = $("#bklast");
+  l.textContent = T.bk ? `สำรองล่าสุด ${fd(pkey(T.bk))} (${ago(T.bk)})` : "ยังไม่เคยสำรอง";
+  l.classList.toggle("due", !T.bk || (TODAY - pkey(T.bk)) / 864e5 >= 7);
+}
+function bkText() {
+  const t = { ...T }; delete t.view;
+  return JSON.stringify({ app: "bbm-guide", v: 1, at: new Date().toISOString(), train: t, guide: { g: S.g, ck: S.ck, nat: S.nat, co: S.co, su: S.su } });
+}
+function bkMark() { T.bk = dkey(new Date()); saveT(); bkDraw(); }
+function bkDownload() {
+  try {
+    const u = URL.createObjectURL(new Blob([bkText()], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = u; a.download = `bbm-guide-backup-${dkey(new Date())}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+    bkMark(); toast("ดาวน์โหลดไฟล์สำรองแล้ว");
+  } catch (e) { $("#bkmsg").textContent = "ดาวน์โหลดไม่ได้ในเบราว์เซอร์นี้ ลองใช้ปุ่มคัดลอกเป็นข้อความแทน"; }
+}
+function bkCopy() {
+  const w = $("#bkoutw"), o = $("#bkout");
+  o.value = bkText(); w.hidden = false; o.focus(); o.select();
+  const done = ok => { bkMark(); $("#bkmsg").textContent = ""; toast(ok ? "คัดลอกข้อความสำรองแล้ว" : "เลือกข้อความไว้แล้ว กดคัดลอกเองได้เลย"); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(o.value).then(() => done(true), () => done(false));
+  else done(false);
+}
+function bkRead(txt) {
+  const msg = $("#bkmsg"); BK.p = null; $("#bkcf").hidden = true;
+  let d = null;
+  try { d = JSON.parse(String(txt).trim()); } catch (e) {}
+  if (!d || typeof d !== "object" || d.app !== "bbm-guide" || !d.train || typeof d.train !== "object") { msg.textContent = "ไฟล์หรือข้อความนี้ไม่ใช่ข้อมูลสำรองของ BBM Guide"; return; }
+  const t = sanT(d.train), s = sanS(d.guide);
+  const at = typeof d.at === "string" && !isNaN(Date.parse(d.at)) ? new Date(d.at) : null;
+  BK.p = { t, s };
+  msg.textContent = "";
+  $("#bkcft").innerHTML = `<b>ในไฟล์สำรอง${at ? ` (${esc(fd(at))})` : ""}</b><span>${esc(bkFacts(t, s))}</span><b>ในเบราว์เซอร์นี้ (จะถูกแทนที่)</b><span>${esc(bkFacts(T, S))}</span>`;
+  $("#bkcf").hidden = false; $("#bkok").focus();
+}
+function bkApply() {
+  if (!BK.p) return;
+  const { t, s } = BK.p; BK.p = null;
+  Object.assign(T, t, { view: "train" }); Object.assign(S, s);
+  saveT(); save();
+  render(); setView("train", false); spy();
+  const sec = $("#t-data"); if (sec) sec.scrollIntoView({ block: "start" });
+  $("#bkmsg").textContent = "กู้ข้อมูลเรียบร้อย";
+  toast("กู้ข้อมูลแล้ว"); confetti(90);
+}
+
 /* ---------- quote band, motion helpers ---------- */
 function band(off) {
   const qs = TR.quotes.slice(off, off + 7), line = qs.map(q => `<span>${esc(q)}</span>`).join(`<i aria-hidden="true">✦</i>`);
@@ -829,7 +934,7 @@ function confetti(n = 140) {
   const c = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1);
   c.className = "cf"; c.width = innerWidth * dpr; c.height = innerHeight * dpr;
   document.body.appendChild(c);
-  const x = c.getContext("2d"), cols = ["#1f3fd6", "#ff5a3c", "#12b0e8", "#b9c8ff", "#0a1240", "#ffd23f"];
+  const x = c.getContext("2d"), cols = ["#1a56db", "#2f6fe8", "#6ea8ff", "#9fc1ff", "#0b2a6b", "#c9dcff"];
   const P = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 160, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.random() * cols.length | 0] }));
   const t0 = performance.now();
   (function fr(t) {
@@ -889,10 +994,10 @@ function tickCtl() {
    ===================================================================== */
 let V = "guide";
 const guideHTML = () => hero() + about() + curriculum() + week() + careers() + compare() + admissions() + board() + checklist() + fees() + scholarship() + life() + faq() + contact();
-const trainHTML = () => tHero() + today() + drill() + band(0) + forward() + road() + band(7) + mock() + talk() + band(14) + kit();
+const trainHTML = () => tHero() + today() + drill() + band(0) + forward() + road() + band(7) + mock() + talk() + band(14) + kit() + backup();
 function heatEnd() { const w = $(".heat-wrap"); if (w) w.scrollLeft = w.scrollWidth; }
 function trainAfter() {
-  misProg(); ftDraw(); drillStats(); simDraw(); mockDraw(); tick(); heatEnd();
+  misProg(); ftDraw(); drillStats(); simDraw(); mockDraw(); tick(); heatEnd(); bkDraw();
   reveal($("#v-train"));
   if (V === "train") $$("#v-train [data-count]").forEach(countUp);
 }
@@ -912,8 +1017,11 @@ function setView(v, top = true) {
   document.body.dataset.view = v;
   if (top) window.scrollTo({ top: 0, behavior: "auto" });
   if (changed && v === "train") { $$("#v-train [data-count]").forEach(countUp); heatEnd(); }
-  tickCtl();
+  navOv(); tickCtl();
 }
+function navOv() { $$(".nav").forEach(n => n.classList.toggle("ov", !n.hidden && n.scrollWidth > n.clientWidth + 2 && n.scrollLeft + n.clientWidth < n.scrollWidth - 2)); }
+window.addEventListener("resize", navOv);
+document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("nav")) navOv(); }, true);
 function rerenderTrain() {
   const y = window.scrollY;
   $("#v-train").innerHTML = trainHTML(); trainAfter(); spy();
@@ -970,12 +1078,26 @@ document.addEventListener("click", e => {
   }
   const tt = e.target.closest("button[data-tt]");
   if (tt) { ttStart(+tt.dataset.tt); return; }
+  if (e.target.closest("#bkdl")) { bkDownload(); return; }
+  if (e.target.closest("#bkcp")) { bkCopy(); return; }
+  if (e.target.closest("#bkchk")) { bkRead($("#bkin").value); return; }
+  if (e.target.closest("#bkok")) { bkApply(); return; }
+  if (e.target.closest("#bkno")) { BK.p = null; $("#bkcf").hidden = true; $("#bkmsg").textContent = "ยกเลิกแล้ว ข้อมูลเดิมยังอยู่ครบ"; return; }
 });
 document.addEventListener("change", e => {
   const c = e.target.closest("[data-ck]");
   if (c) { if (c.checked) S.ck[c.dataset.ck] = true; else delete S.ck[c.dataset.ck]; ckProg(); save(); return; }
   const m = e.target.closest("[data-mis]");
-  if (m) setM(m.dataset.mis, m.checked);
+  if (m) { setM(m.dataset.mis, m.checked); return; }
+  if (e.target.id === "bkfile") {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (f.size > 2e6) { $("#bkmsg").textContent = "ไฟล์ใหญ่เกินไป ไม่น่าใช่ไฟล์สำรองของเว็บนี้"; return; }
+    const r = new FileReader();
+    r.onload = () => bkRead(r.result);
+    r.onerror = () => { $("#bkmsg").textContent = "อ่านไฟล์ไม่ได้ ลองเลือกใหม่อีกครั้ง"; };
+    r.readAsText(f);
+  }
 });
 document.addEventListener("input", e => {
   if (e.target.id === "cq") { S.q = e.target.value; courseList(); return; }
